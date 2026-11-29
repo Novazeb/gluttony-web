@@ -652,5 +652,27 @@ Verified via: node script/contrast.js "#f0f0f0" "#0e1b2a" --target=normal`,
     .term-rerun-btn {
       min-height: 44px;
     }
+
+    .cmd-pill {
+      min-width: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .command-search-bar {
+      flex-wrap: wrap;
+    }
+
+    .command-pills {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+
+    .cmd-copy-btn {
+      width: 100%;
+    }
   }
 </style>

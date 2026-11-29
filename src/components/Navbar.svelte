@@ -365,6 +365,7 @@
       gap: 8px;
     }
 
+    .brand-link,
     .github-pill-link,
     .nav-cta {
       min-height: 44px;

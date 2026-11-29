@@ -387,6 +387,14 @@
     to { transform: rotate(360deg); }
   }
 
+  @media (max-width: 640px) {
+    .ceknet-widget {
+      width: 100%;
+      padding: 9px 12px;
+      gap: 6px;
+    }
+  }
+
   @media (max-width: 768px) {
     .action-btn {
       min-height: 44px;

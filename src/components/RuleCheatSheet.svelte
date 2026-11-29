@@ -494,11 +494,20 @@
     .rules-filter-bar {
       flex-direction: column;
       align-items: stretch;
-      padding: 12px 16px;
+      padding: 12px 14px;
+    }
+
+    .category-pills {
+      flex-wrap: wrap;
+      overflow-x: visible;
     }
 
     .search-input-wrap {
       max-width: 100%;
+    }
+
+    .rule-card {
+      padding: 14px;
     }
 
     .cat-pill,

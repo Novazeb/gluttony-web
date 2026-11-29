@@ -160,21 +160,28 @@
   }
 
   @media (max-width: 768px) {
+    .site-footer {
+      padding-top: 36px;
+      padding-bottom: 108px;
+    }
+
     .footer-top {
       flex-direction: column;
       gap: 20px;
     }
 
     .footer-links-group {
-      gap: 4px 12px;
+      gap: 6px 10px;
     }
 
     .footer-link,
     .meta-link {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      min-width: 44px;
       min-height: 44px;
-      padding: 6px 4px;
+      padding: 8px 10px;
     }
   }
 </style>

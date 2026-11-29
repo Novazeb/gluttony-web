@@ -174,25 +174,25 @@
 
           <div class="gauge-card">
             <div class="gauge-svg-wrap">
-              <svg width="92" height="92" viewBox="0 0 100 100" class="gauge-svg" aria-label="Contrast ratio {ratio} to 1">
+              <svg width="108" height="108" viewBox="0 0 100 100" class="gauge-svg" aria-label="Contrast ratio {ratio} to 1">
                 <circle
                   cx="50"
                   cy="50"
-                  r="42"
+                  r="43"
                   fill="none"
                   stroke="#1c2b3a"
-                  stroke-width="7"
+                  stroke-width="6"
                 />
                 <circle
                   cx="50"
                   cy="50"
-                  r="42"
+                  r="43"
                   fill="none"
                   stroke={gaugeColor}
-                  stroke-width="7"
+                  stroke-width="6"
                   stroke-linecap="butt"
-                  stroke-dasharray="263.89"
-                  stroke-dashoffset={dashOffset}
+                  stroke-dasharray="270.18"
+                  stroke-dashoffset={270.18 * (1 - gaugeProgress)}
                   transform="rotate(-90 50 50)"
                 />
               </svg>
@@ -446,8 +446,8 @@
 
   .gauge-svg-wrap {
     position: relative;
-    width: 92px;
-    height: 92px;
+    width: 108px;
+    height: 108px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -469,13 +469,13 @@
   }
 
   .gauge-value {
-    font-size: 20px;
+    font-size: 16.5px;
     font-weight: 700;
     letter-spacing: -0.5px;
   }
 
   .gauge-unit {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--color-smoke);
     font-weight: 500;
   }

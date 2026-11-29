@@ -114,12 +114,12 @@
         <tbody>
           {#each benchmarks as row}
             <tr>
-              <td class="scenario-cell font-mono">{row.scenario}</td>
-              <td class="raw-cell text-smoke">{row.rawAi}</td>
-              <td class="gluttony-cell text-pure-white">
+              <td class="scenario-cell font-mono" data-label="TEST SCENARIO">{row.scenario}</td>
+              <td class="raw-cell text-smoke" data-label="RAW AI BASELINE">{row.rawAi}</td>
+              <td class="gluttony-cell text-pure-white" data-label="GLUTTONY PROTOCOL">
                 <span class="marker-tag" aria-hidden="true">&gt;</span> {row.gluttony}
               </td>
-              <td class="delta-cell font-mono text-coral">{row.diffDelta}</td>
+              <td class="delta-cell font-mono text-coral" data-label="MEASURED RESULT">{row.diffDelta}</td>
             </tr>
           {/each}
         </tbody>
@@ -314,7 +314,7 @@
 
   @media (max-width: 640px) {
     .scroll-hint {
-      display: inline-block;
+      display: none;
     }
 
     .metric-card {
@@ -323,6 +323,49 @@
 
     .metric-label {
       font-size: 12px;
+    }
+
+    .benchmark-table {
+      min-width: 0;
+    }
+
+    .benchmark-table thead {
+      display: none;
+    }
+
+    .benchmark-table tbody,
+    .benchmark-table tr,
+    .benchmark-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .benchmark-table tr {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .benchmark-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .benchmark-table td {
+      padding: 0;
+      border-bottom: none;
+      white-space: normal;
+    }
+
+    .benchmark-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--color-smoke);
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
     }
   }
 </style>

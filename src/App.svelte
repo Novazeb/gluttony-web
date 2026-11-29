@@ -12,6 +12,7 @@
   import PlatformGrid from './components/PlatformGrid.svelte';
   import FaqSection from './components/FaqSection.svelte';
   import Footer from './components/Footer.svelte';
+  import GloAssistant from './components/GloAssistant.svelte';
 
   let starCount = $state<number | null>(null);
 
@@ -48,6 +49,7 @@
     <FaqSection />
   </main>
   <Footer />
+  <GloAssistant />
 </div>
 
 <style>
