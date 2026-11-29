@@ -82,12 +82,7 @@
     ></div>
 
     <a href="/" class="brand-link">
-      <div class="diamond-icon" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-          <path d="M12 2L22 12L12 22L2 12L12 2Z" fill="#ff9f30" />
-          <path d="M12 6L18 12L12 18L6 12L12 6Z" fill="#0b1623" />
-        </svg>
-      </div>
+      <img src="/icon.svg" alt="" width="24" height="24" class="brand-icon" aria-hidden="true" />
       <span class="brand-name font-mono">Gluttony</span>
       <span class="badge-tag hide-mobile">v2.2.0</span>
     </a>
@@ -215,10 +210,11 @@
     min-height: 36px;
   }
 
-  .diamond-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .brand-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: block;
   }
 
   .brand-name {

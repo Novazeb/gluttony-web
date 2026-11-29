@@ -7,11 +7,7 @@
     <div class="footer-top">
       <div class="footer-brand">
         <div class="brand-line">
-          <div class="diamond-icon" aria-hidden="true">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-              <path d="M12 2L22 12L12 22L2 12L12 2Z" fill="#ff9f30" />
-            </svg>
-          </div>
+          <img src="/icon.svg" alt="" width="22" height="22" class="brand-icon" aria-hidden="true" />
           <span class="brand-text font-mono">Gluttony</span>
           <span class="badge-tag">v2.2.0</span>
         </div>
@@ -96,9 +92,11 @@
     gap: 8px;
   }
 
-  .diamond-icon {
-    display: flex;
-    align-items: center;
+  .brand-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    display: block;
   }
 
   .brand-text {
