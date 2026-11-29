@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { copyText } from '../lib/clipboard';
 
   type CommandKey = 'gluttony' | 'refactor' | 'audit' | 'ui';
 
@@ -15,17 +15,15 @@
     tag: string;
     badge: string;
     description: string;
-    samplePrompt: string;
     sampleOutput: string;
     rules: string[];
   }> = {
     gluttony: {
       cmd: '/gluttony full',
       label: 'Core Engineering',
-      tag: 'SIMPLICITY LADDER · YAGNI',
+      tag: 'SIMPLICITY LADDER / YAGNI',
       badge: 'DEFAULT',
       description: 'Maximum signal, zero conversational fluff. Applies standard library first, native platform features, smallest diff at root cause, and auto-escalates to strict mode on auth/payments.',
-      samplePrompt: 'Refactor our rate-limiter service to reduce memory leak in background timers.',
       sampleOutput: `[strict: security/contract boundary touched]
 1. Root cause: setInterval timers in TokenBucket leaky on reconnects.
 2. Direct fix: replace interval with native setTimeout debouncer and WeakRef cache.
@@ -43,9 +41,8 @@ Diff: -32 lines third-party cron, +6 lines native timer. Backward compatible.`,
       cmd: '/gluttony-refactor src/services/auth.ts',
       label: 'gluttony-refactor',
       tag: '4-PHASE VERIFICATION BRACKET',
-      badge: 'NEW v2.2.0',
-      description: 'Behavior-preserving structural restructuring. Brackets every edit with verification: Investigate → Baseline → Transform → Verify. Zero regression guarantee.',
-      samplePrompt: 'Extract token parsing and consolidation from auth handlers.',
+      badge: 'v2.2.0',
+      description: 'Behavior-preserving structural restructuring. Brackets every edit with verification: Investigate, Baseline, Transform, Verify. Zero regression guarantee.',
       sampleOutput: `### Extract Function: parseBearerToken
 - Blast radius: 6 callers, 2 files (src/api/auth.ts, src/middleware/jwt.ts)
 - Risk: medium (shared request boundary)
@@ -67,58 +64,61 @@ Summary: 1 operation applied, 2 files changed, all verifications passed.`,
       tag: 'PASSIVE BLOAT HUNTER',
       badge: 'READ-ONLY',
       description: 'Strictly passive code auditor scanning for YAGNI violations, single-implementor interfaces, redundant dependencies (lodash, moment, axios), and AI comment slop.',
-      samplePrompt: 'Audit repository for over-engineering and bloat.',
       sampleOutput: `### High
-- src/utils/date.ts:12 — dependency 'moment' → replace with native Intl.DateTimeFormat
-- src/services/wrapper.ts:1-45 — passthrough wrapper with no transformation → call service directly
+- src/utils/date.ts:12: dependency 'moment' -> replace with native Intl.DateTimeFormat
+- src/services/wrapper.ts:1-45: passthrough wrapper with no transformation -> call service directly
 
 ### Medium
-- src/types/user.ts:4 — single-implementor interface IUserService → use concrete class directly
+- src/types/user.ts:4: single-implementor interface IUserService -> use concrete class directly
 
 ### Low
-- src/api/auth.ts:45 — code-paraphrasing comment '// validate token' → remove noise
+- src/api/auth.ts:45: code-paraphrasing comment '// validate token' -> remove noise
 
-Summary: 4 findings (2 high, 1 medium, 1 low), estimated ~60 lines pruned, 1 dependency removed.`,
+Summary: 4 findings (2 high, 1 medium, 1 low), ~60 lines pruned, 1 dependency removed.`,
       rules: [
         'Strictly Read-Only: Never modifies files, runs only non-mutating checks',
         'Axis 1 YAGNI: Single-implementor interfaces, unused generic wrappers',
-        'Axis 2 Dependency Bloat: Lodash → ES2020+, Axios → Fetch, Moment → Intl',
+        'Axis 2 Dependency Bloat: Lodash -> ES2020+, Axios -> Fetch, Moment -> Intl',
         'Axis 3 Comment Hygiene: Deletes code-restating comments and ASCII banners',
       ],
     },
     ui: {
       cmd: '/gluttony-ui strict',
       label: 'gluttony-ui',
-      tag: 'WCAG AA · PURPOSE TEST',
+      tag: 'WCAG AA / PURPOSE TEST',
       badge: 'ACCESSIBLE',
       description: 'Authentic interface hygiene: eliminates cyan-purple generic AI templates, enforces WCAG AA minimum 4.5:1 contrast, visible focus rings, and 44x44px mobile touch targets.',
-      samplePrompt: 'Build an accessible confirmation modal for deleting project workspaces.',
-      sampleOutput: `1. Purpose Test: matte elevation (#07080a), no gratuitous background glow orbs.
-2. WCAG AA Contrast: text #ffffff on background #111214 yields 16.4:1 (target >= 4.5:1 PASS).
+      sampleOutput: `1. Purpose Test: flat elevation (#0b1623), no gratuitous background glow orbs.
+2. WCAG AA Contrast: text #f0f0f0 on surface #0e1b2a yields 15.24:1 (target >= 4.5:1 PASS).
 3. Focus Trap: Tab key cycles strictly within modal action buttons; Esc dispatches cancel.
 4. Mobile Touch Targets: Confirm and Cancel buttons sized 48px height (>= 44px PASS).
 
-Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
+Verified via: node script/contrast.js "#f0f0f0" "#0e1b2a" --target=normal`,
       rules: [
         'The Purpose Test: Every visual element must serve functional hierarchy',
-        'Color Restraint: 2-3 core colors + 1 deliberate accent, matte elevation',
+        'Color Restraint: 2-3 core colors + 1 deliberate accent, flat elevation',
         'Platform Accessibility: WCAG AA 4.5:1 contrast, 44x44px touch targets',
         'Built-in Contrast Utility: node script/contrast.js integration',
       ],
     },
   };
 
-  function startStream(fullText: string) {
+  function cancelStream() {
     if (streamTimer !== null) {
       cancelAnimationFrame(streamTimer);
       streamTimer = null;
     }
+    isStreaming = false;
+  }
+
+  function startStream(fullText: string) {
+    cancelStream();
     displayedText = '';
     isStreaming = true;
     let idx = 0;
 
     const step = () => {
-      idx = Math.min(fullText.length, idx + 8);
+      idx = Math.min(fullText.length, idx + 12);
       displayedText = fullText.slice(0, idx);
       if (idx < fullText.length) {
         streamTimer = requestAnimationFrame(step);
@@ -134,104 +134,99 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
     startStream(commandData[activeTab].sampleOutput);
   }
 
+  // Static-first default on tab selection; Replay animates on explicit user request.
   $effect(() => {
     const text = commandData[activeTab].sampleOutput;
-    startStream(text);
-    return () => {
-      if (streamTimer !== null) {
-        cancelAnimationFrame(streamTimer);
-        streamTimer = null;
-      }
-    };
+    cancelStream();
+    displayedText = text;
+    return cancelStream;
   });
 
-  function copyCurrentCmd() {
-    navigator.clipboard.writeText(commandData[activeTab].cmd);
-    copied = true;
-    setTimeout(() => {
-      copied = false;
-    }, 2000);
+  async function copyCurrentCmd() {
+    if (await copyText(commandData[activeTab].cmd)) {
+      copied = true;
+      setTimeout(() => {
+        copied = false;
+      }, 2000);
+    }
   }
 </script>
 
 <section id="cockpit" class="cockpit-section container">
-  <!-- Section Header -->
-  <div class="section-header">
-    <span class="badge-tag">INTERACTIVE COCKPIT</span>
-    <h2 class="section-title">The Gluttony Command Center</h2>
-    <p class="section-desc">
-      Four purpose-built skills designed to keep autonomous agents lean, correct, and surgical.
-    </p>
+  <div class="bp-section-head">
+    <div class="bp-section-left">
+      <span class="bp-index font-mono">[01] INTERACTIVE COCKPIT</span>
+      <h2 class="bp-title">The Gluttony Command Center</h2>
+      <p class="bp-desc">
+        Four purpose-built skills designed to keep autonomous agents lean, correct, and surgical.
+      </p>
+    </div>
+    <span class="badge-tag">{commandData[activeTab].badge}</span>
   </div>
 
-  <!-- Raycast App Window Mockup -->
   <div class="cockpit-window key-card">
-    <!-- Top Edge Scanning Laser Beam -->
-    <div class="cockpit-beam-scanner" aria-hidden="true"></div>
-
-    <!-- Window Titlebar -->
-    <div class="window-titlebar">
-      <div class="traffic-lights">
-        <span class="dot close"></span>
-        <span class="dot minimize"></span>
-        <span class="dot expand"></span>
-      </div>
-      <div class="titlebar-center">
-        <span class="window-title font-mono">gluttony-cockpit</span>
-      </div>
-      <div class="titlebar-actions">
-        <span class="badge-tag">{commandData[activeTab].badge}</span>
-      </div>
+    <div class="window-titlebar font-mono">
+      <span class="window-title">SIMULATOR // {commandData[activeTab].cmd}</span>
+      <span class="window-meta text-smoke">STATIC PREVIEW</span>
     </div>
 
-    <!-- Command Search / Selector Bar (Raycast command bar style) -->
     <div class="command-bar-wrapper">
       <div class="command-search-bar">
-        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
 
-        <div class="command-pills">
+        <div class="command-pills" role="tablist" aria-label="Select Gluttony command skill">
           <button
+            type="button"
             class="cmd-pill"
             class:active={activeTab === 'gluttony'}
             onclick={() => (activeTab = 'gluttony')}
+            role="tab"
+            aria-selected={activeTab === 'gluttony'}
           >
             <span class="cmd-pill-slash">/</span>gluttony
           </button>
           <button
+            type="button"
             class="cmd-pill"
             class:active={activeTab === 'refactor'}
             onclick={() => (activeTab = 'refactor')}
+            role="tab"
+            aria-selected={activeTab === 'refactor'}
           >
             <span class="cmd-pill-slash">/</span>refactor
           </button>
           <button
+            type="button"
             class="cmd-pill"
             class:active={activeTab === 'audit'}
             onclick={() => (activeTab = 'audit')}
+            role="tab"
+            aria-selected={activeTab === 'audit'}
           >
             <span class="cmd-pill-slash">/</span>audit
           </button>
           <button
+            type="button"
             class="cmd-pill"
             class:active={activeTab === 'ui'}
             onclick={() => (activeTab = 'ui')}
+            role="tab"
+            aria-selected={activeTab === 'ui'}
           >
             <span class="cmd-pill-slash">/</span>ui
           </button>
         </div>
 
-        <button onclick={copyCurrentCmd} class="btn-mist cmd-copy-btn">
+        <button type="button" onclick={copyCurrentCmd} class="btn-mist cmd-copy-btn">
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
     </div>
 
-    <!-- Window Body: Dual-Pane Cockpit -->
     <div class="cockpit-body">
-      <!-- Left Pane: Info & Protocol -->
       <div class="cockpit-pane info-pane">
         <div class="pane-header">
           <span class="pane-tag font-mono">{commandData[activeTab].tag}</span>
@@ -243,31 +238,26 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
           <span class="list-label font-mono">ENFORCED RULES:</span>
           {#each commandData[activeTab].rules as rule}
             <div class="rule-item">
-              <span class="rule-diamond">◆</span>
+              <span class="rule-marker" aria-hidden="true">&gt;</span>
               <span class="rule-text">{rule}</span>
             </div>
           {/each}
         </div>
       </div>
 
-      <!-- Right Pane: Terminal Output Mockup -->
       <div class="cockpit-pane terminal-pane">
         <div class="terminal-header font-mono">
-          <span class="terminal-tab active">OUTPUT TERMINAL</span>
+          <span class="terminal-tab">OUTPUT SAMPLE</span>
           <div class="terminal-header-right">
             <button
+              type="button"
               class="term-rerun-btn font-mono"
               onclick={replaySimulation}
-              title="Replay terminal stream simulation"
-              aria-label="Replay terminal stream simulation"
+              aria-label="Replay sample output"
             >
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-              </svg>
-              <span>Replay</span>
+              <span>{isStreaming ? 'Streaming...' : 'Replay'}</span>
             </button>
-            <span class="terminal-status text-coral">● LIVE PROTOCOL</span>
+            <span class="terminal-status">{isStreaming ? 'STREAMING' : 'READY'}</span>
           </div>
         </div>
 
@@ -296,9 +286,6 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
                 <div class="line-default font-mono">{line}</div>
               {/if}
             {/each}
-            {#if isStreaming}
-              <span class="term-cursor font-mono" aria-hidden="true">▋</span>
-            {/if}
           </div>
         </div>
       </div>
@@ -308,34 +295,10 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
 
 <style>
   .cockpit-section {
-    padding-top: var(--spacing-80);
-    padding-bottom: var(--spacing-80);
     width: 100%;
     box-sizing: border-box;
   }
 
-  .section-header {
-    text-align: center;
-    margin-bottom: 36px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-title {
-    font-size: clamp(24px, 5.5vw, 32px);
-    font-weight: 500;
-    color: var(--color-pure-white);
-  }
-
-  .section-desc {
-    font-size: clamp(14px, 2.5vw, 16px);
-    color: var(--color-ash);
-    max-width: 560px;
-  }
-
-  /* Raycast window chrome */
   .cockpit-window {
     position: relative;
     overflow: hidden;
@@ -344,91 +307,31 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
     box-sizing: border-box;
   }
 
-  /* Scanning Laser Beam across window top border */
-  .cockpit-beam-scanner {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1.5px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 159, 48, 0) 15%,
-      #ff9f30 50%,
-      #38bdf8 80%,
-      transparent 100%
-    );
-    background-size: 200% 100%;
-    animation: scannerSweep 5.5s linear infinite;
-    z-index: 10;
-    pointer-events: none;
-    box-shadow: 0 0 8px rgba(255, 159, 48, 0.5);
-  }
-
-  @keyframes scannerSweep {
-    0% {
-      background-position: -120% 0;
-      opacity: 0.2;
-    }
-    50% {
-      background-position: 80% 0;
-      opacity: 1;
-    }
-    100% {
-      background-position: 220% 0;
-      opacity: 0.2;
-    }
-  }
-
   .window-titlebar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
+    padding: 10px 28px 10px 16px;
     border-bottom: 1px solid var(--color-border);
     background-color: var(--color-void-black);
     gap: 8px;
   }
 
-  .traffic-lights {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-
-  .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 0px;
-  }
-
-  .dot.close { background-color: var(--color-coral-pulse); }
-  .dot.minimize { background-color: var(--color-ash); }
-  .dot.expand { background-color: var(--color-success-green); }
-
-  .titlebar-center {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    min-width: 0;
-  }
-
   .window-title {
     font-size: 11px;
-    color: var(--color-smoke);
-    letter-spacing: 0.5px;
+    color: var(--color-ash);
+    letter-spacing: 0.4px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .titlebar-actions {
+  .window-meta {
+    font-size: 10px;
+    letter-spacing: 0.6px;
     flex-shrink: 0;
   }
 
-  /* Command search bar */
   .command-bar-wrapper {
     padding: 12px 16px;
     border-bottom: 1px solid var(--color-border);
@@ -445,7 +348,6 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
     border: 1px solid var(--color-border);
     border-radius: 0px;
     padding: 6px 10px;
-    box-shadow: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px inset;
     width: 100%;
     box-sizing: border-box;
     min-width: 0;
@@ -463,7 +365,6 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
     flex-grow: 1;
     min-width: 0;
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
 
@@ -477,11 +378,11 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
     color: var(--color-ash);
     font-family: var(--font-mono);
     font-size: 11.5px;
-    padding: 5px 10px;
+    padding: 6px 10px;
     border-radius: 0px;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 150ms ease;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
     flex-shrink: 0;
   }
 
@@ -491,7 +392,7 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   }
 
   .cmd-pill.active {
-    background-color: #132234;
+    background-color: var(--color-graphite);
     color: var(--color-coral-pulse);
     border-color: var(--color-coral-pulse);
   }
@@ -502,17 +403,16 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   }
 
   .cmd-copy-btn {
-    padding: 4px 10px;
+    padding: 6px 12px;
     font-size: 11.5px;
     flex-shrink: 0;
-    min-height: 32px;
+    min-height: 36px;
   }
 
-  /* Body panes */
   .cockpit-body {
     display: grid;
     grid-template-columns: 1fr 1.25fr;
-    min-height: 380px;
+    min-height: 360px;
     width: 100%;
     box-sizing: border-box;
   }
@@ -540,8 +440,8 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   }
 
   .pane-title {
-    font-size: clamp(16px, 3.5vw, 19px);
-    font-weight: 500;
+    font-size: clamp(16px, 3vw, 19px);
+    font-weight: 600;
     color: var(--color-pure-white);
     margin-bottom: 8px;
     word-break: break-word;
@@ -550,7 +450,7 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   .pane-desc {
     font-size: 13.5px;
     color: var(--color-ash);
-    line-height: 1.55;
+    line-height: 1.6;
   }
 
   .pane-rules-list {
@@ -572,17 +472,15 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
     gap: 8px;
     font-size: 12.5px;
     color: var(--color-pure-white);
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
-  .rule-diamond {
+  .rule-marker {
     color: var(--color-coral-pulse);
-    font-size: 9px;
-    margin-top: 3px;
+    font-weight: 700;
     flex-shrink: 0;
   }
 
-  /* Terminal pane */
   .terminal-pane {
     background-color: var(--color-obsidian);
     display: flex;
@@ -612,25 +510,25 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   .terminal-header-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
   .term-rerun-btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    justify-content: center;
     background: var(--color-ink);
     border: 1px solid var(--color-border);
-    color: var(--color-ash);
-    font-size: 10px;
-    padding: 3px 8px;
+    color: var(--color-pure-white);
+    font-size: 10.5px;
+    padding: 4px 10px;
     border-radius: 0px;
     cursor: pointer;
-    transition: all 150ms ease;
+    min-height: 30px;
+    transition: border-color 150ms ease;
   }
 
   .term-rerun-btn:hover {
-    color: var(--color-pure-white);
     border-color: var(--color-coral-pulse);
   }
 
@@ -644,7 +542,7 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   .terminal-content {
     font-size: 12px;
     line-height: 1.55;
-    color: var(--color-mist);
+    color: var(--color-pure-white);
     overflow-x: auto;
     max-width: 100%;
   }
@@ -668,7 +566,7 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
 
   .term-divider {
     height: 1px;
-    background-color: rgba(255, 255, 255, 0.05);
+    background-color: var(--color-border);
     margin: 10px 0;
   }
 
@@ -676,19 +574,19 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
     display: flex;
     flex-direction: column;
     gap: 3px;
-    color: #c9cbcf;
+    color: var(--color-ash);
     font-family: var(--font-mono);
     max-width: 100%;
-    min-height: 220px;
+    min-height: 200px;
   }
 
   .line-strict {
-    color: #fbbf24;
+    color: var(--color-coral-pulse);
     font-weight: 600;
-    background: rgba(251, 191, 36, 0.08);
-    padding: 2px 6px;
-    border-radius: 4px;
-    border-left: 2px solid #fbbf24;
+    background: rgba(255, 159, 48, 0.08);
+    padding: 3px 8px;
+    border-radius: 0px;
+    border-left: 2px solid var(--color-coral-pulse);
     margin-bottom: 4px;
   }
 
@@ -702,7 +600,7 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   .line-step {
     display: flex;
     gap: 4px;
-    color: #e5e7eb;
+    color: var(--color-pure-white);
   }
 
   .step-num {
@@ -712,15 +610,15 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   }
 
   .line-summary {
-    color: #4ade80;
+    color: var(--color-success-green);
     font-weight: 500;
     margin-top: 6px;
     padding-top: 4px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    border-top: 1px dashed var(--color-border-strong);
   }
 
   .line-bullet {
-    color: #d1d5db;
+    color: var(--color-pure-white);
     padding-left: 6px;
   }
 
@@ -729,21 +627,7 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
   }
 
   .line-default {
-    color: #c9cbcf;
-  }
-
-  .term-cursor {
-    color: var(--color-coral-pulse);
-    font-size: 13px;
-    display: inline-block;
-    animation: blinkCursor 0.8s steps(2, start) infinite;
-    margin-top: 4px;
-  }
-
-  @keyframes blinkCursor {
-    to {
-      visibility: hidden;
-    }
+    color: var(--color-ash);
   }
 
   @media (max-width: 860px) {
@@ -759,6 +643,14 @@ Verified via: node script/contrast.js "#ffffff" "#111214" --target=normal`,
 
     .terminal-pane {
       padding: 16px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .cmd-pill,
+    .cmd-copy-btn,
+    .term-rerun-btn {
+      min-height: 44px;
     }
   }
 </style>

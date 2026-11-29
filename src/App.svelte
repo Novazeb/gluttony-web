@@ -13,61 +13,39 @@
   import FaqSection from './components/FaqSection.svelte';
   import Footer from './components/Footer.svelte';
 
-  function onGlobalPointerMove(e: PointerEvent) {
-    const card = (e.target as HTMLElement)?.closest?.('.key-card') as HTMLElement | null;
-    if (card) {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--card-mouse-x', `${e.clientX - rect.left}px`);
-      card.style.setProperty('--card-mouse-y', `${e.clientY - rect.top}px`);
-    }
-  }
+  let starCount = $state<number | null>(null);
 
   onMount(() => {
-    window.addEventListener('pointermove', onGlobalPointerMove, { passive: true });
+    const controller = new AbortController();
 
-    let observer: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('is-revealed');
-              observer?.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.04, rootMargin: '120px 0px 40px 0px' }
-      );
-
-      document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
-        observer?.observe(el);
+    fetch('https://api.github.com/repos/Novazeb/gluttony', { signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.stargazers_count === 'number') {
+          starCount = data.stargazers_count;
+        }
+      })
+      .catch(() => {
+        // Offline or rate-limited fallback keeps starCount null cleanly.
       });
-    } else {
-      document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
-        el.classList.add('is-revealed');
-      });
-    }
 
-    return () => {
-      window.removeEventListener('pointermove', onGlobalPointerMove);
-      observer?.disconnect();
-    };
+    return () => controller.abort();
   });
 </script>
 
 <div class="site-root">
-  <Navbar />
+  <Navbar {starCount} />
   <main>
-    <Hero />
-    <div class="reveal-on-scroll"><CommandCenter /></div>
-    <div class="reveal-on-scroll"><DiffViewer /></div>
-    <div class="reveal-on-scroll"><RuleCheatSheet /></div>
-    <div class="reveal-on-scroll"><SkillsGrid /></div>
-    <div class="reveal-on-scroll"><SetupWizard /></div>
-    <div class="reveal-on-scroll"><BenchmarkSection /></div>
-    <div class="reveal-on-scroll"><ContrastWidget /></div>
-    <div class="reveal-on-scroll"><PlatformGrid /></div>
-    <div class="reveal-on-scroll"><FaqSection /></div>
+    <Hero {starCount} />
+    <CommandCenter />
+    <DiffViewer />
+    <RuleCheatSheet />
+    <SkillsGrid />
+    <SetupWizard />
+    <BenchmarkSection />
+    <ContrastWidget />
+    <PlatformGrid />
+    <FaqSection />
   </main>
   <Footer />
 </div>
@@ -89,7 +67,7 @@
     flex-grow: 1;
     display: flex;
     flex-direction: column;
-    gap: clamp(4rem, 8vw, 8rem);
+    gap: clamp(4rem, 7vw, 6.5rem);
     padding-bottom: 4rem;
   }
 </style>

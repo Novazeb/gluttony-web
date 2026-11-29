@@ -1,6 +1,11 @@
 <script lang="ts">
-  let fgColor = $state('#f0f0f0');
-  let bgColor = $state('#0b1623');
+  let fgColor = $state('#F0F0F0');
+  let bgColor = $state('#0B1623');
+
+  function isValidHex(hexStr: string): boolean {
+    const clean = hexStr.replace('#', '').trim();
+    return /^[0-9a-fA-F]{3}$|^[0-9a-fA-F]{6}$/.test(clean);
+  }
 
   function channelLuminance(val: number) {
     const c = val / 255;
@@ -29,16 +34,16 @@
     );
   }
 
+  let fgValid = $derived(isValidHex(fgColor));
+  let bgValid = $derived(isValidHex(bgColor));
+
   let ratio = $derived.by(() => {
-    try {
-      const l1 = getLuminance(parseHex(fgColor));
-      const l2 = getLuminance(parseHex(bgColor));
-      const lighter = Math.max(l1, l2);
-      const darker = Math.min(l1, l2);
-      return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
-    } catch {
-      return 1.0;
-    }
+    if (!fgValid || !bgValid) return 1.0;
+    const l1 = getLuminance(parseHex(fgColor));
+    const l2 = getLuminance(parseHex(bgColor));
+    const lighter = Math.max(l1, l2);
+    const darker = Math.min(l1, l2);
+    return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
   });
 
   let passNormal = $derived(ratio >= 4.5);
@@ -47,14 +52,14 @@
 
   let gaugeProgress = $derived(Math.min(1, Math.max(0, (ratio - 1) / 20)));
   let dashOffset = $derived(263.89 * (1 - gaugeProgress));
-  let gaugeColor = $derived(ratio >= 7.0 ? '#00ff9d' : ratio >= 4.5 ? '#ff9f30' : '#f87171');
+  let gaugeColor = $derived(ratio >= 7.0 ? '#00ff9d' : ratio >= 4.5 ? '#ff9f30' : '#ff7b72');
 
   const presets = [
     { name: 'Blueprint Primary', fg: '#F0F0F0', bg: '#0B1623' },
-    { name: 'Dim Drafting Gray', fg: '#8B9BB4', bg: '#0B1623' },
+    { name: 'Dim Blueprint Gray', fg: '#8B9BB4', bg: '#0E1B2A' },
+    { name: 'Verified Smoke Caption', fg: '#7F93AD', bg: '#0E1B2A' },
     { name: 'Amber CTA on Dark', fg: '#FF9F30', bg: '#0B1623' },
-    { name: 'Cyan Accent on Recessed', fg: '#00FF9D', bg: '#07101A' },
-    { name: 'Grid Line Check', fg: '#1C2B3A', bg: '#0B1623' },
+    { name: 'Slop Failure Case', fg: '#54728C', bg: '#1A222B' },
   ];
 
   function applyPreset(p: { fg: string; bg: string }) {
@@ -64,70 +69,86 @@
 </script>
 
 <section id="contrast" class="contrast-section container">
-  <!-- Section Header -->
-  <div class="section-header">
-    <span class="badge-tag">GLUTTONY-UI PROTOCOL</span>
-    <h2 class="section-title">Zero-Guesswork Contrast Verifier</h2>
-    <p class="section-desc">
-      Gluttony mandates mathematical verification over visual intuition.
-      Test your tokens against WCAG 2.1 AA thresholds before shipping.
-    </p>
+  <div class="bp-section-head">
+    <div class="bp-section-left">
+      <span class="bp-index font-mono">[07] GLUTTONY-UI PROTOCOL</span>
+      <h2 class="bp-title">Zero-Guesswork Contrast Verifier</h2>
+      <p class="bp-desc">
+        Mathematical verification over intuition. Validate every token against WCAG 2.1 AA thresholds.
+      </p>
+    </div>
+    <span class="font-mono text-smoke text-sm">node script/contrast.js</span>
   </div>
 
   <div class="widget-card key-card">
     <div class="widget-header">
       <div class="widget-title-group">
         <span class="font-mono text-coral">WCAG 2.1 RATIO CALCULATOR</span>
-        <span class="badge-tag">EMBEDDED UTILITY</span>
+        <span class="badge-tag">LIVE CLIENT UTILITY</span>
       </div>
-      <span class="font-mono text-smoke text-sm">node script/contrast.js</span>
+      <span class="font-mono text-smoke text-sm">TARGET: &gt;= 4.5:1 AA</span>
     </div>
 
     <div class="widget-body">
-      <!-- Controls -->
       <div class="controls-column">
         <div class="input-group">
           <label class="input-label font-mono" for="fg-input">FOREGROUND (TEXT)</label>
           <div class="color-input-wrapper">
             <input
-              id="fg-input"
+              id="fg-picker"
               type="color"
-              bind:value={fgColor}
+              value={fgValid ? (fgColor.startsWith('#') ? fgColor : `#${fgColor}`) : '#F0F0F0'}
+              oninput={(e) => (fgColor = e.currentTarget.value.toUpperCase())}
+              aria-label="Pick foreground color"
               class="color-swatch-input"
             />
             <input
+              id="fg-input"
               type="text"
               bind:value={fgColor}
               class="recessed-well font-mono text-input"
+              class:invalid={!fgValid}
               maxlength="7"
+              aria-invalid={!fgValid}
             />
           </div>
+          {#if !fgValid}
+            <span class="input-error font-mono" role="alert">Enter valid 3 or 6-digit HEX (#RRGGBB).</span>
+          {/if}
         </div>
 
         <div class="input-group">
           <label class="input-label font-mono" for="bg-input">BACKGROUND (SURFACE)</label>
           <div class="color-input-wrapper">
             <input
-              id="bg-input"
+              id="bg-picker"
               type="color"
-              bind:value={bgColor}
+              value={bgValid ? (bgColor.startsWith('#') ? bgColor : `#${bgColor}`) : '#0B1623'}
+              oninput={(e) => (bgColor = e.currentTarget.value.toUpperCase())}
+              aria-label="Pick background color"
               class="color-swatch-input"
             />
             <input
+              id="bg-input"
               type="text"
               bind:value={bgColor}
               class="recessed-well font-mono text-input"
+              class:invalid={!bgValid}
               maxlength="7"
+              aria-invalid={!bgValid}
             />
           </div>
+          {#if !bgValid}
+            <span class="input-error font-mono" role="alert">Enter valid 3 or 6-digit HEX (#RRGGBB).</span>
+          {/if}
         </div>
 
-        <!-- Presets -->
         <div class="presets-wrap">
           <span class="presets-label font-mono">TOKEN PRESETS:</span>
           <div class="presets-pills">
             {#each presets as p}
               <button
+                type="button"
                 onclick={() => applyPreset(p)}
                 class="preset-btn font-mono"
               >
@@ -138,12 +159,11 @@
         </div>
       </div>
 
-      <!-- Preview & Gauge Column -->
       <div class="preview-column">
         <div class="preview-gauge-row">
           <div
             class="live-preview-box"
-            style="background-color: {bgColor}; color: {fgColor};"
+            style="background-color: {bgValid ? bgColor : '#0B1623'}; color: {fgValid ? fgColor : '#F0F0F0'};"
           >
             <span class="preview-tag font-mono">LIVE PREVIEW</span>
             <h4 class="preview-headline">Minimal Sufficient Engineering</h4>
@@ -152,20 +172,17 @@
             </p>
           </div>
 
-          <!-- Circular Arc Meter Gauge -->
           <div class="gauge-card">
             <div class="gauge-svg-wrap">
-              <svg width="92" height="92" viewBox="0 0 100 100" class="gauge-svg" aria-label="Contrast gauge {ratio} to 1">
-                <!-- Track -->
+              <svg width="92" height="92" viewBox="0 0 100 100" class="gauge-svg" aria-label="Contrast ratio {ratio} to 1">
                 <circle
                   cx="50"
                   cy="50"
                   r="42"
                   fill="none"
-                  stroke="rgba(255, 255, 255, 0.08)"
+                  stroke="#1c2b3a"
                   stroke-width="7"
                 />
-                <!-- Active Sweep Arc -->
                 <circle
                   cx="50"
                   cy="50"
@@ -173,11 +190,10 @@
                   fill="none"
                   stroke={gaugeColor}
                   stroke-width="7"
-                  stroke-linecap="round"
+                  stroke-linecap="butt"
                   stroke-dasharray="263.89"
                   stroke-dashoffset={dashOffset}
                   transform="rotate(-90 50 50)"
-                  style="transition: stroke-dashoffset 0.35s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.25s ease;"
                 />
               </svg>
               <div class="gauge-center-text">
@@ -191,26 +207,25 @@
           </div>
         </div>
 
-        <!-- Metric Badges -->
         <div class="results-grid">
           <div class="result-tile">
-            <span class="res-label font-mono">NORMAL TEXT (&ge; 4.5:1)</span>
+            <span class="res-label font-mono">NORMAL TEXT (&gt;= 4.5:1)</span>
             <span class="status-badge font-mono" class:pass={passNormal} class:fail={!passNormal}>
-              {passNormal ? 'PASS · AA' : 'FAIL'}
+              {passNormal ? 'PASS / AA' : 'FAIL'}
             </span>
           </div>
 
           <div class="result-tile">
-            <span class="res-label font-mono">LARGE TEXT (&ge; 3.0:1)</span>
+            <span class="res-label font-mono">LARGE TEXT (&gt;= 3.0:1)</span>
             <span class="status-badge font-mono" class:pass={passLarge} class:fail={!passLarge}>
               {passLarge ? 'PASS' : 'FAIL'}
             </span>
           </div>
 
           <div class="result-tile">
-            <span class="res-label font-mono">ENHANCED (&ge; 7.0:1)</span>
+            <span class="res-label font-mono">ENHANCED (&gt;= 7.0:1)</span>
             <span class="status-badge font-mono" class:pass={passAAA} class:fail={!passAAA}>
-              {passAAA ? 'PASS · AAA' : 'FAIL'}
+              {passAAA ? 'PASS / AAA' : 'FAIL'}
             </span>
           </div>
         </div>
@@ -221,31 +236,8 @@
 
 <style>
   .contrast-section {
-    padding-top: var(--spacing-80);
-    padding-bottom: var(--spacing-80);
     width: 100%;
     box-sizing: border-box;
-  }
-
-  .section-header {
-    text-align: center;
-    margin-bottom: 36px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-title {
-    font-size: clamp(24px, 5.5vw, 32px);
-    font-weight: 500;
-    color: var(--color-pure-white);
-  }
-
-  .section-desc {
-    font-size: clamp(14px, 2.5vw, 16px);
-    color: var(--color-ash);
-    max-width: 560px;
   }
 
   .widget-card {
@@ -259,9 +251,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 18px;
+    padding: 12px 26px 12px 18px;
     border-bottom: 1px solid var(--color-border);
-    background-color: #050608;
+    background-color: var(--color-void-black);
     gap: 8px;
     flex-wrap: wrap;
   }
@@ -274,7 +266,7 @@
   }
 
   .text-sm {
-    font-size: 10.5px;
+    font-size: 11px;
   }
 
   .widget-body {
@@ -317,8 +309,8 @@
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border: 1px solid var(--color-border);
     border-radius: 0px;
     background: none;
@@ -342,6 +334,16 @@
     text-transform: uppercase;
     border-radius: 0px;
     min-width: 0;
+    min-height: 40px;
+  }
+
+  .text-input.invalid {
+    border-color: var(--color-error);
+  }
+
+  .input-error {
+    font-size: 11px;
+    color: var(--color-error);
   }
 
   .presets-wrap {
@@ -369,11 +371,12 @@
     color: var(--color-ash);
     border: 1px solid var(--color-border);
     border-radius: 0px;
-    padding: 4px 8px;
+    padding: 6px 10px;
     font-family: var(--font-mono);
     font-size: 10.5px;
     cursor: pointer;
-    transition: all 150ms ease;
+    min-height: 32px;
+    transition: color 150ms ease, border-color 150ms ease;
   }
 
   .preset-btn:hover {
@@ -381,7 +384,6 @@
     border-color: var(--color-coral-pulse);
   }
 
-  /* Preview */
   .preview-column {
     display: flex;
     flex-direction: column;
@@ -414,21 +416,20 @@
   .preview-tag {
     font-size: 9.5px;
     letter-spacing: 0.8px;
-    opacity: 0.7;
+    opacity: 0.8;
   }
 
   .preview-headline {
-    font-size: clamp(15px, 3.2vw, 18px);
+    font-size: clamp(15px, 3vw, 18px);
     font-weight: 700;
   }
 
   .preview-body {
     font-size: 12.5px;
     opacity: 0.9;
-    line-height: 1.4;
+    line-height: 1.45;
   }
 
-  /* Gauge Card */
   .gauge-card {
     background-color: var(--color-obsidian);
     border: 1px solid var(--color-border);
@@ -458,7 +459,6 @@
     left: 0;
     width: 100%;
     height: 100%;
-    transform: rotate(0deg);
   }
 
   .gauge-center-text {
@@ -498,7 +498,7 @@
   .result-tile {
     background-color: var(--color-obsidian);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-inputs);
+    border-radius: 0px;
     padding: 10px 12px;
     display: flex;
     flex-direction: column;
@@ -509,7 +509,7 @@
   .res-label {
     font-size: 9.5px;
     color: var(--color-smoke);
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -517,10 +517,7 @@
 
   .status-badge {
     font-size: 11px;
-    font-weight: 500;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 600;
   }
 
   .status-badge.pass {
@@ -528,13 +525,25 @@
   }
 
   .status-badge.fail {
-    color: #ff5f56;
+    color: var(--color-error);
   }
 
   @media (max-width: 860px) {
     .widget-body {
       grid-template-columns: 1fr;
       padding: 16px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .color-swatch-input,
+    .text-input,
+    .preset-btn {
+      min-height: 44px;
+    }
+
+    .color-swatch-input {
+      width: 44px;
     }
   }
 

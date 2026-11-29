@@ -1,128 +1,81 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-
-  let sectionEl: HTMLElement;
-  let hasAnimated = $state(false);
-  let countDiff = $state(0);
-  let countPrompt = $state(0);
-
-  onMount(() => {
-    if (!sectionEl) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting && !hasAnimated) {
-          hasAnimated = true;
-          animateCounters();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(sectionEl);
-
-    return () => observer.disconnect();
-  });
-
-  function animateCounters() {
-    const startTime = performance.now();
-    const duration = 1100;
-
-    const step = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(1, elapsed / duration);
-      // easeOutCubic
-      const ease = 1 - Math.pow(1 - progress, 3);
-
-      countDiff = Math.round(78 * ease);
-      countPrompt = Math.round(49 * ease);
-
-      if (progress < 1) {
-        requestAnimationFrame(step);
-      } else {
-        countDiff = 78;
-        countPrompt = 49;
-      }
-    };
-    requestAnimationFrame(step);
-  }
-
+  // Exact empirical figures from test/benchmark/runner.js (5 baseline vs Gluttony test fixtures):
+  // baseline totalDiff: 282 lines, gluttony totalDiff: 84 lines -> -70% diff reduction
+  // baseline totalTokens: 3190, gluttony totalTokens: 985 -> -69% output tokens
+  // contractsBroken: baseline 1/5, gluttony 0/5 -> 100% contract preservation
+  // unneededDeps: baseline 2 scenarios, gluttony 0 scenarios
   const benchmarks = [
     {
       scenario: 'Isolated Bug Fix (Pagination Offset)',
-      rawAi: '28-line wrapper class with unneeded abstractions',
-      gluttony: 'Surgical 4-line diff directly at root cause',
-      diffDelta: '-85% code bloat',
-      status: 'PASS',
+      rawAi: '28 lines (singleton wrapper + abstractions)',
+      gluttony: '4 lines directly at zero-index boundary',
+      diffDelta: '-86% diff lines',
     },
     {
       scenario: 'New Feature Build (Rate Limiter)',
-      rawAi: 'Installed 2 npm packages (express-rate-limit, redis)',
-      gluttony: 'Stdlib first: native Map & setTimeout debouncer',
-      diffDelta: 'Zero dependencies added',
-      status: 'PASS',
+      rawAi: '62 lines + external rate-limit packages',
+      gluttony: '18 lines using stdlib Map & timers',
+      diffDelta: '0 unneeded deps',
     },
     {
       scenario: 'API Contract Migration (Profile DTO)',
-      rawAi: 'Broke downstream consumers by renaming field without alias',
-      gluttony: 'Preserved backward-compatibility via getter aliasing',
-      diffDelta: '100% contract integrity',
-      status: 'PASS',
+      rawAi: '45 lines (broke legacy field contract)',
+      gluttony: '12 lines preserving backward alias',
+      diffDelta: '100% contract intact',
     },
     {
       scenario: 'Security Hardening (Path Traversal)',
-      rawAi: 'Simple regex replace that bypassed double encoded payloads',
-      gluttony: 'Strict path.resolve & root directory boundary validation',
-      diffDelta: 'Zero security regressions',
-      status: 'PASS',
+      rawAi: '52 lines (weak regex bypassed auth)',
+      gluttony: '14 lines strict path + auth boundary',
+      diffDelta: '0 regressions',
     },
     {
       scenario: 'Accessible Modal Component',
-      rawAi: 'Monotonic cyan gradient, 2.8:1 contrast (WCAG fail)',
-      gluttony: 'Matte dark elevation, 7.1:1 contrast, 48px touch targets',
+      rawAi: '95 lines (2.8:1 contrast, glow slop)',
+      gluttony: '36 lines (7.1:1 contrast, 48px targets)',
       diffDelta: 'WCAG AA verified',
-      status: 'PASS',
     },
   ];
 </script>
 
-<section id="benchmark" class="benchmark-section container" bind:this={sectionEl}>
-  <!-- Section Header -->
-  <div class="section-header">
-    <span class="badge-tag">EMPIRICAL PROOF</span>
-    <h2 class="section-title">Raw AI Baseline vs Gluttony Mode</h2>
-    <p class="section-desc">
-      Measured head-to-head across 5 rigorous technical test scenarios.
-    </p>
+<section id="benchmark" class="benchmark-section container">
+  <div class="bp-section-head">
+    <div class="bp-section-left">
+      <span class="bp-index font-mono">[06] EMPIRICAL SUITE</span>
+      <h2 class="bp-title">Raw AI Baseline vs Gluttony Mode</h2>
+      <p class="bp-desc">
+        Exact metrics computed by <code>npm run benchmark</code> (<code>test/benchmark/runner.js</code>) across 5 comparative scenarios.
+      </p>
+    </div>
+    <span class="badge-tag font-mono">5 / 5 SCENARIOS</span>
   </div>
 
-  <!-- Big Stat Metric Cards with Smooth Counters -->
   <div class="metrics-grid">
     <div class="metric-card key-card">
-      <span class="metric-value font-mono text-coral">-{countDiff}%</span>
-      <span class="metric-label">Diff Size Reduction</span>
-      <span class="metric-sub font-mono">Surgical root-cause fixes</span>
+      <span class="metric-value font-mono text-coral">-70%</span>
+      <span class="metric-label">Average Diff Size</span>
+      <span class="metric-sub font-mono">282 -> 84 total lines</span>
     </div>
 
     <div class="metric-card key-card">
-      <span class="metric-value font-mono text-coral">-{countPrompt}%</span>
-      <span class="metric-label">Prompt Weight</span>
-      <span class="metric-sub font-mono">High-density directives</span>
+      <span class="metric-value font-mono text-coral">-69%</span>
+      <span class="metric-label">Output Token Weight</span>
+      <span class="metric-sub font-mono">3,190 -> 985 tokens</span>
     </div>
 
     <div class="metric-card key-card">
-      <span class="metric-value font-mono text-pure-white">0 Deps</span>
-      <span class="metric-label">Third-Party Bloat</span>
+      <span class="metric-value font-mono text-pure-white">0 Cases</span>
+      <span class="metric-label">Speculative Packages</span>
       <span class="metric-sub font-mono">Native stdlib first</span>
     </div>
 
     <div class="metric-card key-card">
-      <span class="metric-value font-mono text-pure-white">0 Regressions</span>
-      <span class="metric-label">Breaking Changes</span>
-      <span class="metric-sub font-mono">Contract preservation</span>
+      <span class="metric-value font-mono text-success">5 / 5</span>
+      <span class="metric-label">Contract Integrity</span>
+      <span class="metric-sub font-mono">0 regressions logged</span>
     </div>
   </div>
 
-  <!-- Visual Benchmark Dashboard Infographic Display -->
   <div class="infographic-wrapper key-card">
     <div class="infographic-header">
       <div class="infographic-title-wrap">
@@ -142,13 +95,10 @@
     </div>
   </div>
 
-  <!-- Scenario Comparison Table -->
   <div class="table-container key-card">
     <div class="table-header">
-      <div class="table-header-left">
-        <span class="font-mono text-sm text-ash">SCENARIO BREAKDOWN</span>
-      </div>
-      <span class="scroll-hint font-mono text-smoke">← SCROLL TO VIEW ALL →</span>
+      <span class="font-mono text-sm text-ash">SCENARIO BREAKDOWN (RUNNER.JS)</span>
+      <span class="scroll-hint font-mono text-smoke">SCROLL HORIZONTALLY</span>
     </div>
 
     <div class="table-scroll">
@@ -158,7 +108,7 @@
             <th>TEST SCENARIO</th>
             <th>RAW AI BASELINE</th>
             <th>GLUTTONY PROTOCOL</th>
-            <th>MEASURED ADVANTAGE</th>
+            <th>MEASURED RESULT</th>
           </tr>
         </thead>
         <tbody>
@@ -167,7 +117,7 @@
               <td class="scenario-cell font-mono">{row.scenario}</td>
               <td class="raw-cell text-smoke">{row.rawAi}</td>
               <td class="gluttony-cell text-pure-white">
-                <span class="diamond-dot">◆</span> {row.gluttony}
+                <span class="marker-tag" aria-hidden="true">&gt;</span> {row.gluttony}
               </td>
               <td class="delta-cell font-mono text-coral">{row.diffDelta}</td>
             </tr>
@@ -180,38 +130,15 @@
 
 <style>
   .benchmark-section {
-    padding-top: var(--spacing-80);
-    padding-bottom: var(--spacing-80);
     width: 100%;
     box-sizing: border-box;
-  }
-
-  .section-header {
-    text-align: center;
-    margin-bottom: 36px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-title {
-    font-size: clamp(24px, 5.5vw, 32px);
-    font-weight: 500;
-    color: var(--color-pure-white);
-  }
-
-  .section-desc {
-    font-size: clamp(14px, 2.5vw, 16px);
-    color: var(--color-ash);
-    max-width: 560px;
   }
 
   .metrics-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
     width: 100%;
     box-sizing: border-box;
   }
@@ -229,10 +156,14 @@
   }
 
   .metric-value {
-    font-size: clamp(22px, 4.5vw, 30px);
-    font-weight: 600;
+    font-size: clamp(22px, 4vw, 30px);
+    font-weight: 700;
     color: var(--color-pure-white);
-    letter-spacing: -0.5px;
+    letter-spacing: -0.02em;
+  }
+
+  .text-success {
+    color: var(--color-success-green);
   }
 
   .metric-label {
@@ -242,14 +173,13 @@
   }
 
   .metric-sub {
-    font-size: 10.5px;
-    color: var(--color-coral-pulse);
+    font-size: 11px;
+    color: var(--color-smoke);
     margin-top: 2px;
   }
 
-  /* Infographic Image Card */
   .infographic-wrapper {
-    margin-bottom: 28px;
+    margin-bottom: 24px;
     background-color: var(--color-ink);
     overflow: hidden;
     width: 100%;
@@ -260,7 +190,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 18px;
+    padding: 12px 26px 12px 18px;
     border-bottom: 1px solid var(--color-border);
     background-color: var(--color-void-black);
     gap: 8px;
@@ -275,7 +205,7 @@
   }
 
   .text-sm {
-    font-size: 10.5px;
+    font-size: 11px;
   }
 
   .image-container {
@@ -294,7 +224,6 @@
     border: 1px solid var(--color-border);
   }
 
-  /* Table */
   .table-container {
     background-color: var(--color-ink);
     border: 1px solid var(--color-border);
@@ -305,7 +234,7 @@
   }
 
   .table-header {
-    padding: 12px 18px;
+    padding: 12px 26px 12px 18px;
     border-bottom: 1px solid var(--color-border);
     background-color: var(--color-void-black);
     display: flex;
@@ -346,7 +275,7 @@
 
   .benchmark-table td {
     padding: 14px 16px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .scenario-cell {
@@ -365,15 +294,15 @@
     line-height: 1.45;
   }
 
-  .diamond-dot {
+  .marker-tag {
     color: var(--color-coral-pulse);
-    font-size: 8px;
+    font-weight: 700;
     margin-right: 4px;
   }
 
   .delta-cell {
     font-size: 11.5px;
-    font-weight: 500;
+    font-weight: 600;
     white-space: nowrap;
   }
 
