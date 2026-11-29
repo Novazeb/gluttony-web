@@ -91,7 +91,7 @@
       <input
         type="text"
         bind:value={searchQuery}
-        placeholder="Filter questions by keyword (e.g. telemetry, strict, models)..."
+        placeholder="Search FAQ (e.g. strict, telemetry)..."
         aria-label="Filter FAQ questions by keyword"
         class="search-input font-mono"
       />

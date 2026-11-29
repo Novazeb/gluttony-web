@@ -525,8 +525,22 @@
 
   @media (max-width: 768px) {
     .hero-section {
-      padding-top: 76px;
-      padding-bottom: 32px;
+      padding-top: 72px;
+      padding-bottom: 28px;
+    }
+
+    .hero-shell {
+      gap: 16px;
+    }
+
+    .hero-headline {
+      font-size: clamp(1.7rem, 7.2vw, 2.3rem);
+      margin-bottom: 14px;
+    }
+
+    .hero-subheadline {
+      font-size: 0.9375rem;
+      margin-bottom: 18px;
     }
 
     .hero-actions {
@@ -547,6 +561,17 @@
     .hero-meta-strip {
       font-size: 11px;
       gap: 8px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .harness-selector {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+
+    .hero-schematic {
+      padding: 12px;
     }
   }
 </style>

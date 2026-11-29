@@ -572,4 +572,27 @@ export function transformUser(raw: any): UserDTO {
       min-height: 44px;
     }
   }
+
+  @media (max-width: 640px) {
+    .diff-toolbar,
+    .impact-bar,
+    .code-panel,
+    .explanation-footer {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
+    .scenario-tabs {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+
+    .view-switcher {
+      width: 100%;
+    }
+
+    .view-btn {
+      flex: 1;
+    }
+  }
 </style>
