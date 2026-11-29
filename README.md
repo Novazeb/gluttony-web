@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.jpg" alt="Gluttony Logo" width="120" style="border-radius: 24px;" />
+<img src="public/icon.svg" alt="Gluttony Logo" width="120" />
 
 # Gluttony Web
 
