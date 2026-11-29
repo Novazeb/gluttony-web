@@ -271,6 +271,11 @@
     width: 100%;
   }
 
+  /* Collapse wrapper gap cleanly when Ceknet is dragged into free-floating fixed mode */
+  .hero-top-utility:has(:global(.ceknet-widget.floating)) {
+    display: contents;
+  }
+
   .hero-split {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
