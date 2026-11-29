@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { copyText } from '../lib/clipboard';
+
   type PlatformConfig = {
     id: string;
     name: string;
@@ -65,7 +67,7 @@ alwaysApply: true
 4. YAGNI & Lean Code: Stdlib first, native platform features.
 5. Absolute Safety Gate: Confirm before destructive commands (rm -rf, git reset).`,
       verificationStep: 'Ask Antigravity: "Show status". Agent immediately prints status without conversational warmups.',
-      tip: 'Antigravity automatically compiles sidecars and GEMINI.md rules into runtime context.',
+      tip: 'Antigravity compiles sidecars and GEMINI.md rules into runtime context automatically.',
     },
     {
       id: 'windsurf',
@@ -87,7 +89,7 @@ Apply to all Cascade chat and inline edit flows:
       id: 'cline',
       name: 'Cline / Roo',
       badge: 'SYSTEM PROMPT',
-      tagline: 'Autonomous Autonomous Agent Extension',
+      tagline: 'Autonomous Coding Agent Extension',
       installCmd: 'curl -fsSL https://raw.githubusercontent.com/Novazeb/gluttony/main/.clinerules -o .clinerules',
       filePath: '.clinerules',
       fileContent: `# Gluttony Directives for Cline & Roo-Code
@@ -96,7 +98,7 @@ Apply to all Cascade chat and inline edit flows:
 - Destructive Guard: Explicit confirmation required before executing drop, rm, or force push.
 - Stdlib First: Do not add npm/pip packages without explicit justification.`,
       verificationStep: 'Instruct Cline to inspect directory. Cline executes directly without conversational fluff.',
-      tip: 'Cline injects .clinerules at the top of the system prompt for maximum constraint compliance.',
+      tip: 'Cline injects .clinerules at the top of the system prompt for strict rule compliance.',
     },
     {
       id: 'codex',
@@ -143,42 +145,39 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     return platformConfigs.find((p) => p.id === selectedId) || platformConfigs[0];
   });
 
-  function copyInstall(cmd: string) {
-    navigator.clipboard.writeText(cmd);
-    copyState = 'install';
-    setTimeout(() => {
-      copyState = 'idle';
-    }, 2000);
+  async function copyInstall(cmd: string) {
+    if (await copyText(cmd)) {
+      copyState = 'install';
+      setTimeout(() => { copyState = 'idle'; }, 2000);
+    }
   }
 
-  function copyFileContent(content: string) {
-    navigator.clipboard.writeText(content);
-    copyState = 'file';
-    setTimeout(() => {
-      copyState = 'idle';
-    }, 2000);
+  async function copyFileContent(content: string) {
+    if (await copyText(content)) {
+      copyState = 'file';
+      setTimeout(() => { copyState = 'idle'; }, 2000);
+    }
   }
 </script>
 
 <section id="setup" class="setup-section container">
-  <!-- Section Header -->
-  <div class="section-header">
-    <div class="header-eyebrow font-mono">
-      <span class="pulse-dot"></span>
-      <span>RAPID DEPLOYMENT</span>
+  <div class="bp-section-head">
+    <div class="bp-section-left">
+      <span class="bp-index font-mono">[05] RAPID DEPLOYMENT</span>
+      <h2 class="bp-title">Setup Wizard: Zero-Friction Integration</h2>
+      <p class="bp-desc">
+        Select your AI harness, copy the native config file, or run one terminal install command.
+      </p>
     </div>
-    <h2 class="section-title">Setup Wizard: Zero-Friction Setup</h2>
-    <p class="section-desc">
-      Choose your platform. Copy the native config file or run one terminal command to activate Gluttony instantly.
-    </p>
+    <span class="badge-tag font-mono">{activePlatform.badge}</span>
   </div>
 
   <div class="wizard-container key-card">
-    <!-- Platform Selector Tabs (Horizontal scroll on mobile) -->
     <div class="tabs-scroll-area">
-      <div class="platform-tabs" role="tablist">
+      <div class="platform-tabs" role="tablist" aria-label="Choose setup platform">
         {#each platformConfigs as p}
           <button
+            type="button"
             class="tab-btn"
             class:active={selectedId === p.id}
             onclick={() => (selectedId = p.id)}
@@ -192,9 +191,7 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
       </div>
     </div>
 
-    <!-- Active Platform Details & Code Panel -->
     <div class="wizard-panel">
-      <!-- Platform Header Meta -->
       <div class="panel-header">
         <div class="panel-info">
           <div class="panel-title-row">
@@ -204,36 +201,35 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
           <p class="panel-subtitle">{activePlatform.tagline}</p>
         </div>
 
-        <!-- 1-Click Install Button -->
         <button
+          type="button"
           class="btn-mist install-btn font-mono"
           onclick={() => copyInstall(activePlatform.installCmd)}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13"></rect>
             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
           </svg>
           <span>{copyState === 'install' ? 'Copied Command!' : 'Copy Command'}</span>
         </button>
       </div>
 
-      <!-- Quick Command Bar -->
       <div class="quick-cmd-bar">
         <span class="cmd-label font-mono">INSTALL</span>
         <code class="cmd-code font-mono">{activePlatform.installCmd}</code>
       </div>
 
-      <!-- Config File Editor Box -->
       <div class="file-box">
         <div class="file-header">
           <div class="file-title-group">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
               <polyline points="13 2 13 9 20 9"></polyline>
             </svg>
             <span class="file-path font-mono">{activePlatform.filePath}</span>
           </div>
           <button
+            type="button"
             class="copy-file-btn font-mono"
             onclick={() => copyFileContent(activePlatform.fileContent)}
           >
@@ -244,11 +240,10 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
         <pre class="file-code font-mono"><code>{activePlatform.fileContent}</code></pre>
       </div>
 
-      <!-- Grid of Verification & Tips -->
       <div class="meta-cards-grid">
         <div class="meta-card">
           <div class="card-label font-mono">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ff6363" stroke-width="2.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-accent" aria-hidden="true">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
             <span>SMOKE TEST VERIFICATION</span>
@@ -258,7 +253,7 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
 
         <div class="meta-card">
           <div class="card-label font-mono">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="icon-success" aria-hidden="true">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="16" x2="12" y2="12"></line>
               <line x1="12" y1="8" x2="12.01" y2="8"></line>
@@ -274,49 +269,26 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
 
 <style>
   .setup-section {
-    padding-top: 40px;
-    padding-bottom: 40px;
-  }
-
-  .header-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--color-coral);
-    background: rgba(255, 99, 99, 0.08);
-    border: 1px solid rgba(255, 99, 99, 0.2);
-    padding: 3px 10px;
-    border-radius: 9999px;
-    margin-bottom: 12px;
-    letter-spacing: 0.8px;
-  }
-
-  .pulse-dot {
-    width: 6px;
-    height: 6px;
-    background: var(--color-coral);
-    border-radius: 50%;
-    box-shadow: 0 0 8px var(--color-coral);
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .wizard-container {
     padding: 0;
     overflow: hidden;
-    background: #060709;
+    background: var(--color-ink);
     border: 1px solid var(--color-border);
-    border-radius: 12px;
+    border-radius: 0px;
   }
 
-  /* Tabs */
   .tabs-scroll-area {
     width: 100%;
     overflow-x: auto;
-    background: #030405;
+    background: var(--color-void-black);
     border-bottom: 1px solid var(--color-border);
     scrollbar-width: thin;
-    scrollbar-color: #1f2127 transparent;
+    scrollbar-color: var(--color-border) transparent;
+    padding-right: 18px;
   }
 
   .tabs-scroll-area::-webkit-scrollbar {
@@ -324,8 +296,8 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
   }
 
   .tabs-scroll-area::-webkit-scrollbar-thumb {
-    background: #1f2127;
-    border-radius: 2px;
+    background: var(--color-border);
+    border-radius: 0px;
   }
 
   .platform-tabs {
@@ -349,7 +321,7 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
-    transition: all 150ms ease;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
     white-space: nowrap;
   }
 
@@ -359,7 +331,7 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
   }
 
   .tab-btn.active {
-    background: #132234;
+    background: var(--color-graphite);
     color: var(--color-coral-pulse);
     border-color: var(--color-coral-pulse);
   }
@@ -379,7 +351,6 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     border: 1px solid var(--color-coral-pulse);
   }
 
-  /* Panel */
   .wizard-panel {
     padding: 24px;
     display: flex;
@@ -409,7 +380,7 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
 
   .panel-title {
     font-size: 20px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-pure-white);
     margin: 0;
   }
@@ -426,11 +397,10 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     gap: 8px;
     padding: 8px 14px;
     font-size: 12px;
-    min-height: 36px;
+    min-height: 40px;
     white-space: nowrap;
   }
 
-  /* Quick Command Bar */
   .quick-cmd-bar {
     display: flex;
     align-items: center;
@@ -463,7 +433,6 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     overflow-x: auto;
   }
 
-  /* File Box */
   .file-box {
     background: var(--color-obsidian);
     border: 1px solid var(--color-border);
@@ -502,17 +471,17 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     background: var(--color-obsidian);
     border: 1px solid var(--color-border);
     border-radius: 0px;
-    color: var(--color-ash);
+    color: var(--color-pure-white);
     font-size: 11px;
-    padding: 4px 10px;
+    padding: 6px 12px;
     cursor: pointer;
-    transition: all 150ms ease;
+    min-height: 32px;
+    transition: border-color 150ms ease;
     white-space: nowrap;
     flex-shrink: 0;
   }
 
   .copy-file-btn:hover {
-    color: var(--color-pure-white);
     border-color: var(--color-coral-pulse);
   }
 
@@ -521,14 +490,13 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     padding: 14px;
     font-size: 12.5px;
     line-height: 1.6;
-    color: #d1d5db;
+    color: var(--color-pure-white);
     overflow-x: auto;
     max-height: 260px;
     max-width: 100%;
     box-sizing: border-box;
   }
 
-  /* Meta Cards Grid */
   .meta-cards-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -536,7 +504,7 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
   }
 
   .meta-card {
-    background: var(--color-ink);
+    background: var(--color-void-black);
     border: 1px solid var(--color-border);
     border-radius: 0px;
     padding: 14px;
@@ -551,14 +519,22 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     gap: 6px;
     font-size: 10px;
     letter-spacing: 0.6px;
-    color: var(--color-ash);
+    color: var(--color-smoke);
     font-weight: 600;
+  }
+
+  .icon-accent {
+    color: var(--color-coral-pulse);
+  }
+
+  .icon-success {
+    color: var(--color-success-green);
   }
 
   .card-text {
     font-size: 12.5px;
-    color: #c9cdd4;
-    line-height: 1.5;
+    color: var(--color-ash);
+    line-height: 1.55;
     margin: 0;
   }
 
@@ -575,6 +551,12 @@ Precedence: Safety Gates > Correctness & Contracts > Lean Code > Communication.
     .panel-header {
       flex-direction: column;
       align-items: flex-start;
+    }
+
+    .tab-btn,
+    .install-btn,
+    .copy-file-btn {
+      min-height: 44px;
     }
 
     .install-btn {

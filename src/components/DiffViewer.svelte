@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { copyText } from '../lib/clipboard';
+
   type ScenarioKey = 'pagination' | 'ratelimit' | 'dto';
 
   let activeScenario = $state<ScenarioKey>('pagination');
@@ -142,106 +144,116 @@ export function transformUser(raw: any): UserDTO {
     }
   };
 
-  function copyGluttonyCode() {
-    navigator.clipboard.writeText(scenarios[activeScenario].gluttonyCode);
-    copied = true;
-    setTimeout(() => { copied = false; }, 2000);
+  async function copyGluttonyCode() {
+    if (await copyText(scenarios[activeScenario].gluttonyCode)) {
+      copied = true;
+      setTimeout(() => { copied = false; }, 2000);
+    }
   }
 </script>
 
 <section id="diff" class="diff-section container">
-  <!-- Section Header -->
-  <div class="section-header">
-    <span class="badge-tag">EMPIRICAL CODE COMPARISON</span>
-    <h2 class="section-title">Raw AI Slop vs Gluttony Diff</h2>
-    <p class="section-desc">
-      See the difference in code footprint, cognitive load, and architectural restraint across real development tasks.
-    </p>
+  <div class="bp-section-head">
+    <div class="bp-section-left">
+      <span class="bp-index font-mono">[02] EMPIRICAL CODE COMPARISON</span>
+      <h2 class="bp-title">Raw AI Slop vs Gluttony Diff</h2>
+      <p class="bp-desc">
+        Side-by-side footprint, cognitive load, and contract preservation across realistic tasks.
+      </p>
+    </div>
+    <span class="stat-tag font-mono">{scenarios[activeScenario].diffPruned}</span>
   </div>
 
-  <!-- Main Diff Card -->
   <div class="diff-card key-card">
-    <!-- Card Toolbar -->
     <div class="diff-toolbar">
-      <!-- Scenario Selector Tabs -->
-      <div class="scenario-tabs">
+      <div class="scenario-tabs" role="tablist" aria-label="Diff scenarios">
         <button
+          type="button"
           class="scenario-btn font-mono"
           class:active={activeScenario === 'pagination'}
-          onclick={() => activeScenario = 'pagination'}
+          onclick={() => (activeScenario = 'pagination')}
+          role="tab"
+          aria-selected={activeScenario === 'pagination'}
         >
           1. Bug Fix
         </button>
         <button
+          type="button"
           class="scenario-btn font-mono"
           class:active={activeScenario === 'ratelimit'}
-          onclick={() => activeScenario = 'ratelimit'}
+          onclick={() => (activeScenario = 'ratelimit')}
+          role="tab"
+          aria-selected={activeScenario === 'ratelimit'}
         >
           2. Rate Limiter
         </button>
         <button
+          type="button"
           class="scenario-btn font-mono"
           class:active={activeScenario === 'dto'}
-          onclick={() => activeScenario = 'dto'}
+          onclick={() => (activeScenario = 'dto')}
+          role="tab"
+          aria-selected={activeScenario === 'dto'}
         >
           3. DTO Contract
         </button>
       </div>
 
-      <!-- View Switcher -->
-      <div class="view-switcher">
+      <div class="view-switcher" role="group" aria-label="Diff display mode">
         <button
+          type="button"
           class="view-btn font-mono"
           class:active={viewMode === 'split'}
-          onclick={() => viewMode = 'split'}
+          onclick={() => (viewMode = 'split')}
+          aria-pressed={viewMode === 'split'}
         >
           Split
         </button>
         <button
+          type="button"
           class="view-btn font-mono"
           class:active={viewMode === 'gluttony'}
-          onclick={() => viewMode = 'gluttony'}
+          onclick={() => (viewMode = 'gluttony')}
+          aria-pressed={viewMode === 'gluttony'}
         >
           Gluttony
         </button>
         <button
+          type="button"
           class="view-btn font-mono"
           class:active={viewMode === 'raw'}
-          onclick={() => viewMode = 'raw'}
+          onclick={() => (viewMode = 'raw')}
+          aria-pressed={viewMode === 'raw'}
         >
           Raw AI
         </button>
       </div>
     </div>
 
-    <!-- Impact Bar -->
     <div class="impact-bar font-mono">
       <div class="impact-left">
         <span class="badge-tag">{scenarios[activeScenario].badge}</span>
         <span class="scenario-name text-pure-white">{scenarios[activeScenario].title}</span>
       </div>
       <div class="impact-right">
-        <span class="stat-tag text-coral">{scenarios[activeScenario].diffPruned}</span>
-        <button onclick={copyGluttonyCode} class="btn-ghost copy-btn">
+        <button type="button" onclick={copyGluttonyCode} class="btn-ghost copy-btn">
           {copied ? 'Copied Lean Code' : 'Copy Lean Code'}
         </button>
       </div>
     </div>
 
-    <!-- Code Display Area -->
     <div class="code-panels" class:split-view={viewMode === 'split'}>
-      <!-- Raw AI Panel -->
       {#if viewMode === 'split' || viewMode === 'raw'}
         <div class="code-panel panel-raw">
           <div class="panel-header font-mono">
             <span class="panel-label text-smoke">RAW AI BASELINE ({scenarios[activeScenario].rawLines} LINES)</span>
-            <span class="verdict-bad">AI BOILERPLATE & WRAPPERS</span>
+            <span class="verdict-bad">BOILERPLATE &amp; WRAPPERS</span>
           </div>
           <div class="diff-code-table font-mono">
             {#each scenarios[activeScenario].rawCode.split('\n') as line, idx}
               <div class="diff-line diff-del">
                 <span class="line-num">{idx + 1}</span>
-                <span class="diff-marker">−</span>
+                <span class="diff-marker">-</span>
                 <span class="line-content">{line}</span>
               </div>
             {/each}
@@ -249,7 +261,6 @@ export function transformUser(raw: any): UserDTO {
         </div>
       {/if}
 
-      <!-- Gluttony Panel -->
       {#if viewMode === 'split' || viewMode === 'gluttony'}
         <div class="code-panel panel-gluttony">
           <div class="panel-header font-mono">
@@ -269,9 +280,8 @@ export function transformUser(raw: any): UserDTO {
       {/if}
     </div>
 
-    <!-- Explanation Footer -->
     <div class="explanation-footer">
-      <span class="diamond-bullet">◆</span>
+      <span class="bullet-tag font-mono" aria-hidden="true">&gt;</span>
       <p class="explanation-text">{scenarios[activeScenario].explanation}</p>
     </div>
   </div>
@@ -279,31 +289,8 @@ export function transformUser(raw: any): UserDTO {
 
 <style>
   .diff-section {
-    padding-top: var(--spacing-80);
-    padding-bottom: var(--spacing-80);
     width: 100%;
     box-sizing: border-box;
-  }
-
-  .section-header {
-    text-align: center;
-    margin-bottom: 36px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-title {
-    font-size: clamp(24px, 5.5vw, 32px);
-    font-weight: 500;
-    color: var(--color-pure-white);
-  }
-
-  .section-desc {
-    font-size: clamp(14px, 2.5vw, 16px);
-    color: var(--color-ash);
-    max-width: 580px;
   }
 
   .diff-card {
@@ -319,7 +306,7 @@ export function transformUser(raw: any): UserDTO {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 18px;
+    padding: 12px 26px 12px 18px;
     border-bottom: 1px solid var(--color-border);
     background-color: var(--color-void-black);
     gap: 12px;
@@ -348,7 +335,7 @@ export function transformUser(raw: any): UserDTO {
     border-radius: 0px;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 150ms ease;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
   }
 
   .scenario-btn:hover {
@@ -357,7 +344,7 @@ export function transformUser(raw: any): UserDTO {
   }
 
   .scenario-btn.active {
-    background-color: #132234;
+    background-color: var(--color-graphite);
     color: var(--color-coral-pulse);
     border-color: var(--color-coral-pulse);
   }
@@ -378,14 +365,14 @@ export function transformUser(raw: any): UserDTO {
     color: var(--color-ash);
     font-family: var(--font-mono);
     font-size: 11px;
-    padding: 4px 8px;
+    padding: 5px 10px;
     border-radius: 0px;
     cursor: pointer;
-    transition: all 150ms ease;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   .view-btn.active {
-    background-color: #1c2b3a;
+    background-color: var(--color-slate);
     color: var(--color-pure-white);
   }
 
@@ -420,7 +407,7 @@ export function transformUser(raw: any): UserDTO {
   .stat-tag {
     font-size: 11.5px;
     font-weight: 600;
-    padding: 3px 10px;
+    padding: 4px 10px;
     background: rgba(255, 159, 48, 0.12);
     border: 1px solid var(--color-coral-pulse);
     color: var(--color-coral-pulse);
@@ -428,13 +415,12 @@ export function transformUser(raw: any): UserDTO {
   }
 
   .copy-btn {
-    padding: 4px 10px;
+    padding: 6px 12px;
     font-size: 11px;
-    min-height: 30px;
+    min-height: 34px;
     border-radius: 0px;
   }
 
-  /* Code panels */
   .code-panels {
     display: grid;
     grid-template-columns: 1fr;
@@ -453,11 +439,11 @@ export function transformUser(raw: any): UserDTO {
 
   .panel-raw {
     border-right: 1px solid var(--color-border);
-    background-color: rgba(255, 95, 86, 0.015);
+    background-color: rgba(255, 123, 114, 0.02);
   }
 
   .panel-gluttony {
-    background-color: rgba(89, 212, 153, 0.015);
+    background-color: rgba(0, 255, 157, 0.02);
   }
 
   .panel-header {
@@ -466,14 +452,14 @@ export function transformUser(raw: any): UserDTO {
     justify-content: space-between;
     font-size: 10.5px;
     padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--color-border);
     margin-bottom: 12px;
     letter-spacing: 0.5px;
     gap: 8px;
   }
 
   .verdict-bad {
-    color: #ff5f56;
+    color: var(--color-error);
     font-size: 9.5px;
     letter-spacing: 0.5px;
   }
@@ -496,8 +482,7 @@ export function transformUser(raw: any): UserDTO {
     display: flex;
     align-items: flex-start;
     padding: 1px 6px;
-    border-radius: 3px;
-    transition: background-color 0.15s ease;
+    border-radius: 0px;
   }
 
   .line-num {
@@ -506,7 +491,6 @@ export function transformUser(raw: any): UserDTO {
     text-align: right;
     padding-right: 10px;
     user-select: none;
-    opacity: 0.55;
     flex-shrink: 0;
   }
 
@@ -519,33 +503,24 @@ export function transformUser(raw: any): UserDTO {
   }
 
   .diff-del {
-    background: rgba(255, 95, 86, 0.04);
+    background: rgba(255, 123, 114, 0.05);
   }
 
   .diff-del .diff-marker {
-    color: #ff5f56;
-  }
-
-  .diff-del:hover {
-    background: rgba(255, 95, 86, 0.08);
+    color: var(--color-error);
   }
 
   .diff-add {
-    background: rgba(89, 212, 153, 0.05);
+    background: rgba(0, 255, 157, 0.05);
   }
 
   .diff-add .diff-marker {
     color: var(--color-success-green);
   }
 
-  .diff-add:hover {
-    background: rgba(89, 212, 153, 0.1);
-  }
-
   .line-content {
     white-space: pre;
-    color: #d1d5db;
-    overflow-x: visible;
+    color: var(--color-pure-white);
   }
 
   .explanation-footer {
@@ -554,20 +529,20 @@ export function transformUser(raw: any): UserDTO {
     gap: 10px;
     padding: 14px 20px;
     border-top: 1px solid var(--color-border);
-    background-color: #050608;
+    background-color: var(--color-void-black);
   }
 
-  .diamond-bullet {
+  .bullet-tag {
     color: var(--color-coral-pulse);
-    font-size: 10px;
-    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 700;
     flex-shrink: 0;
   }
 
   .explanation-text {
     font-size: 13px;
     color: var(--color-ash);
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   @media (max-width: 860px) {
@@ -587,6 +562,14 @@ export function transformUser(raw: any): UserDTO {
 
     .view-switcher {
       align-self: flex-start;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .scenario-btn,
+    .view-btn,
+    .copy-btn {
+      min-height: 44px;
     }
   }
 </style>

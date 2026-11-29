@@ -48,7 +48,7 @@
               signal: AbortSignal.timeout(4000),
             });
           } catch {
-            // Sample failure
+            // Sample request timed out or failed offline.
           }
         }
 
@@ -102,54 +102,55 @@
   });
 </script>
 
-<aside class="ceknet-widget key-card" aria-label="Widget Kualitas Internet ceknet">
+<aside class="ceknet-widget" aria-label="ceknet Internet Quality Monitor">
   <div class="widget-header">
     <div class="brand-group">
-      <span class="status-pulse {status}"></span>
-      <span class="widget-title font-mono">CEKNET API</span>
+      <span class="status-square {status}" aria-hidden="true"></span>
+      <span class="widget-title font-mono">CEKNET PROBE</span>
     </div>
     <span class="quality-badge font-mono {status}">
       {#if status === 'checking'}
-        Mengecek...
+        Testing...
       {:else if status === 'excellent'}
-        Sangat Baik
+        Excellent
       {:else if status === 'good'}
-        Baik
+        Good
       {:else if status === 'fair'}
-        Cukup
+        Fair
       {:else if status === 'poor'}
-        Lambat
+        Slow
       {:else}
-        Terputus
+        Offline
       {/if}
     </span>
   </div>
 
   <div class="metrics-row font-mono">
     <div class="metric-col">
-      <span class="metric-label">LATENSI</span>
-      <span class="metric-val">{ping !== null ? `${ping}ms` : '—'}</span>
+      <span class="metric-label">LATENCY</span>
+      <span class="metric-val">{ping !== null ? `${ping}ms` : '--'}</span>
     </div>
-    <div class="metric-divider"></div>
+    <div class="metric-divider" aria-hidden="true"></div>
     <div class="metric-col">
       <span class="metric-label">JITTER</span>
-      <span class="metric-val">{jitter !== null ? `±${jitter}ms` : '—'}</span>
+      <span class="metric-val">{jitter !== null ? `±${jitter}ms` : '--'}</span>
     </div>
   </div>
 
   {#if effectiveType || downlink}
     <div class="network-type-strip font-mono">
-      <span class="network-type-label">JARINGAN:</span>
-      <span class="network-type-val">{effectiveType || 'WAN'}{downlink ? ` · ${downlink}` : ''}</span>
+      <span class="network-type-label">LINK:</span>
+      <span class="network-type-val">{effectiveType || 'WAN'}{downlink ? ` / ${downlink}` : ''}</span>
     </div>
   {/if}
 
   <div class="actions-row">
     <button
+      type="button"
       class="action-btn recheck-btn font-mono"
       onclick={checkInternetQuality}
       disabled={isTesting}
-      aria-label="Cek ulang kualitas koneksi via ceknet"
+      aria-label="Retest network quality via ceknet"
     >
       <svg
         class="icon-refresh"
@@ -159,11 +160,12 @@
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2.6"
+        stroke-width="2.4"
+        aria-hidden="true"
       >
         <path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2" />
       </svg>
-      <span>{isTesting ? 'Cek...' : 'Cek Ulang'}</span>
+      <span>{isTesting ? 'Testing...' : 'Retest'}</span>
     </button>
 
     <a
@@ -171,36 +173,32 @@
       target="_blank"
       rel="noopener noreferrer"
       class="action-btn portal-btn font-mono"
-      title="Buka ceknet.vercel.app untuk diagnostik kecepatan penuh"
+      title="Open ceknet.vercel.app full diagnostics"
     >
-      <span>ceknet ↗</span>
+      <span>ceknet</span>
     </a>
   </div>
 </aside>
 
 <style>
+  /* Preserve user-requested non-sharp corner radius on the top-right Ceknet box */
   .ceknet-widget {
     background-color: var(--color-ink);
-    border: 1px solid var(--color-border);
-    border-radius: 6px; /* Kotak dengan sudut tak tajam */
-    padding: 10px 14px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 6px;
+    padding: 10px 12px;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
-    width: 216px;
-    max-width: calc(100vw - 28px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    width: 224px;
+    max-width: 100%;
     box-sizing: border-box;
-    transition: border-color 150ms ease, transform 150ms ease;
+    transition: border-color 150ms ease;
   }
 
   .ceknet-widget:hover {
     border-color: var(--color-coral-pulse);
-    transform: translateY(-1px);
-  }
-
-  .ceknet-widget:active {
-    transform: translateY(1px);
   }
 
   .widget-header {
@@ -219,51 +217,23 @@
   .widget-title {
     font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.5px;
     color: var(--color-pure-white);
   }
 
-  .status-pulse {
-    width: 6px;
-    height: 6px;
+  .status-square {
+    width: 7px;
+    height: 7px;
     border-radius: 1px;
     flex-shrink: 0;
   }
 
-  .status-pulse.checking {
-    background-color: var(--color-ash);
-    box-shadow: 0 0 4px var(--color-ash);
-  }
-
-  .status-pulse.excellent {
-    background-color: #00ff9d;
-    box-shadow: 0 0 6px #00ff9d;
-  }
-
-  .status-pulse.good {
-    background-color: #38bdf8;
-    box-shadow: 0 0 6px #38bdf8;
-  }
-
-  .status-pulse.fair {
-    background-color: #ff9f30;
-    box-shadow: 0 0 6px #ff9f30;
-  }
-
-  .status-pulse.poor {
-    background-color: #ff9f30;
-    box-shadow: 0 0 6px #ff9f30;
-  }
-
-  .status-pulse.offline {
-    background-color: #f87171;
-    box-shadow: 0 0 6px #f87171;
-  }
-
-  @keyframes pulseAnim {
-    0%, 100% { opacity: 0.5; transform: scale(0.9); }
-    50% { opacity: 1; transform: scale(1.15); }
-  }
+  .status-square.checking { background-color: var(--color-ash); }
+  .status-square.excellent { background-color: var(--color-success-green); }
+  .status-square.good { background-color: var(--color-electric-sky); }
+  .status-square.fair { background-color: var(--color-coral-pulse); }
+  .status-square.poor { background-color: var(--color-coral-pulse); }
+  .status-square.offline { background-color: var(--color-error); }
 
   .quality-badge {
     font-size: 9.5px;
@@ -281,33 +251,28 @@
   }
 
   .quality-badge.excellent {
-    color: #00ff9d;
-    background: rgba(0, 255, 157, 0.1);
+    color: var(--color-success-green);
+    background: rgba(0, 255, 157, 0.08);
     border-color: rgba(0, 255, 157, 0.3);
   }
 
   .quality-badge.good {
-    color: #38bdf8;
-    background: rgba(56, 189, 248, 0.1);
+    color: var(--color-electric-sky);
+    background: rgba(56, 189, 248, 0.08);
     border-color: rgba(56, 189, 248, 0.3);
   }
 
-  .quality-badge.fair {
-    color: #ff9f30;
+  .quality-badge.fair,
+  .quality-badge.poor {
+    color: var(--color-coral-pulse);
     background: rgba(255, 159, 48, 0.1);
     border-color: rgba(255, 159, 48, 0.3);
   }
 
-  .quality-badge.poor {
-    color: #ff9f30;
-    background: rgba(255, 159, 48, 0.15);
-    border-color: rgba(255, 159, 48, 0.35);
-  }
-
   .quality-badge.offline {
-    color: #f87171;
-    background: rgba(248, 113, 113, 0.1);
-    border-color: rgba(248, 113, 113, 0.25);
+    color: var(--color-error);
+    background: rgba(255, 123, 114, 0.1);
+    border-color: rgba(255, 123, 114, 0.3);
   }
 
   .metrics-row {
@@ -327,7 +292,7 @@
   }
 
   .metric-label {
-    font-size: 8.5px;
+    font-size: 9px;
     color: var(--color-smoke);
     letter-spacing: 0.5px;
   }
@@ -347,13 +312,9 @@
   .network-type-strip {
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 9.5px;
+    gap: 5px;
+    font-size: 10px;
     color: var(--color-smoke);
-  }
-
-  .network-type-label {
-    letter-spacing: 0.5px;
   }
 
   .network-type-val {
@@ -374,17 +335,17 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 5px 8px;
-    font-size: 10px;
+    padding: 6px 8px;
+    font-size: 10.5px;
     border-radius: 2px;
     text-decoration: none;
     cursor: pointer;
-    min-height: 28px;
-    transition: all 150ms ease;
+    min-height: 32px;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
 
   .action-btn:active {
-    transform: translateY(1px);
+    transform: translateY(-1px);
   }
 
   .recheck-btn {
@@ -407,14 +368,14 @@
   .portal-btn {
     background: rgba(255, 159, 48, 0.12);
     color: var(--color-coral-pulse);
-    border: 1px solid rgba(255, 159, 48, 0.4);
+    border: 1px solid rgba(255, 159, 48, 0.45);
     font-weight: 600;
   }
 
   .portal-btn:hover {
     background: var(--color-coral-pulse);
     border-color: var(--color-coral-pulse);
-    color: #0b1623;
+    color: var(--color-iron);
   }
 
   .icon-refresh.spinning {
@@ -424,5 +385,11 @@
   @keyframes spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 768px) {
+    .action-btn {
+      min-height: 44px;
+    }
   }
 </style>

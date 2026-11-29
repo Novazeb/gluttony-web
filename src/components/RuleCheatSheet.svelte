@@ -1,9 +1,11 @@
 <script lang="ts">
+  import { copyText } from '../lib/clipboard';
+
   type Category = 'all' | 'communication' | 'lean' | 'verification' | 'hygiene' | 'safety';
 
   let selectedCategory = $state<Category>('all');
   let searchQuery = $state('');
-  let expandedRule = $state<number | null>(1); // Expand Rule 1 by default
+  let expandedRule = $state<number | null>(1);
   let copiedRule = $state<number | null>(null);
 
   interface Rule {
@@ -61,7 +63,7 @@
       title: 'The Simplicity Ladder',
       category: 'lean',
       categoryName: 'Lean Architecture',
-      summary: 'Reject speculation (YAGNI) → Reuse local code → Standard library first → Native platform features → Smallest diff at root cause.',
+      summary: 'Reject speculation (YAGNI) -> Reuse local code -> Standard library first -> Native platform features -> Smallest diff at root cause.',
       directive: 'Apply the Simplicity Ladder: Reject speculation (YAGNI) -> Reuse local code -> Standard library first -> Native platform features -> Smallest diff at root cause.'
     },
     {
@@ -147,12 +149,13 @@
   ];
 
   let filteredRules = $derived.by(() => {
-    return rules.filter(r => {
+    const q = searchQuery.trim().toLowerCase();
+    return rules.filter((r) => {
       const matchCategory = selectedCategory === 'all' || r.category === selectedCategory;
-      const matchSearch = searchQuery.trim() === '' ||
-        r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.summary.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        r.id.toString() === searchQuery.trim();
+      const matchSearch = q === '' ||
+        r.title.toLowerCase().includes(q) ||
+        r.summary.toLowerCase().includes(q) ||
+        r.id.toString() === q;
       return matchCategory && matchSearch;
     });
   });
@@ -161,75 +164,51 @@
     expandedRule = expandedRule === id ? null : id;
   }
 
-  function copyDirective(rule: Rule, e: MouseEvent) {
+  async function copyDirective(rule: Rule, e: MouseEvent) {
     e.stopPropagation();
-    navigator.clipboard.writeText(`Rule ${rule.id} (${rule.title}): ${rule.directive}`);
-    copiedRule = rule.id;
-    setTimeout(() => { copiedRule = null; }, 2000);
+    if (await copyText(`Rule ${rule.id} (${rule.title}): ${rule.directive}`)) {
+      copiedRule = rule.id;
+      setTimeout(() => { copiedRule = null; }, 2000);
+    }
   }
 </script>
 
 <section id="rules" class="rules-section container">
-  <!-- Section Header -->
-  <div class="section-header">
-    <span class="badge-tag">ENGINEERING PROTOCOL</span>
-    <h2 class="section-title">The 16 Rules of Gluttony</h2>
-    <p class="section-desc">
-      A canonical, prioritized directive set enforcing lean execution, safety gates, and zero ceremony across every agent session.
-    </p>
+  <div class="bp-section-head">
+    <div class="bp-section-left">
+      <span class="bp-index font-mono">[03] ENGINEERING PROTOCOL</span>
+      <h2 class="bp-title">The 16 Rules of Gluttony</h2>
+      <p class="bp-desc">
+        Prioritized directives enforcing lean execution, safety gates, and zero ceremony.
+      </p>
+    </div>
+    <span class="badge-tag font-mono">{filteredRules.length} / 16 RULES</span>
   </div>
 
-  <!-- Filter & Search Bar -->
   <div class="rules-filter-bar key-card">
-    <!-- Category Pills -->
-    <div class="category-pills">
-      <button
-        class="cat-pill font-mono"
-        class:active={selectedCategory === 'all'}
-        onclick={() => selectedCategory = 'all'}
-      >
+    <div class="category-pills" role="group" aria-label="Filter rules by category">
+      <button type="button" class="cat-pill font-mono" class:active={selectedCategory === 'all'} onclick={() => (selectedCategory = 'all')}>
         All (16)
       </button>
-      <button
-        class="cat-pill font-mono"
-        class:active={selectedCategory === 'communication'}
-        onclick={() => selectedCategory = 'communication'}
-      >
+      <button type="button" class="cat-pill font-mono" class:active={selectedCategory === 'communication'} onclick={() => (selectedCategory = 'communication')}>
         Communication
       </button>
-      <button
-        class="cat-pill font-mono"
-        class:active={selectedCategory === 'lean'}
-        onclick={() => selectedCategory = 'lean'}
-      >
+      <button type="button" class="cat-pill font-mono" class:active={selectedCategory === 'lean'} onclick={() => (selectedCategory = 'lean')}>
         Lean Architecture
       </button>
-      <button
-        class="cat-pill font-mono"
-        class:active={selectedCategory === 'verification'}
-        onclick={() => selectedCategory = 'verification'}
-      >
+      <button type="button" class="cat-pill font-mono" class:active={selectedCategory === 'verification'} onclick={() => (selectedCategory = 'verification')}>
         Verification
       </button>
-      <button
-        class="cat-pill font-mono"
-        class:active={selectedCategory === 'hygiene'}
-        onclick={() => selectedCategory = 'hygiene'}
-      >
+      <button type="button" class="cat-pill font-mono" class:active={selectedCategory === 'hygiene'} onclick={() => (selectedCategory = 'hygiene')}>
         Hygiene
       </button>
-      <button
-        class="cat-pill font-mono"
-        class:active={selectedCategory === 'safety'}
-        onclick={() => selectedCategory = 'safety'}
-      >
+      <button type="button" class="cat-pill font-mono" class:active={selectedCategory === 'safety'} onclick={() => (selectedCategory = 'safety')}>
         Safety Gates
       </button>
     </div>
 
-    <!-- Search input -->
     <div class="search-input-wrap">
-      <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="11" cy="11" r="8"></circle>
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
@@ -237,16 +216,19 @@
         type="text"
         bind:value={searchQuery}
         placeholder="Filter rules by keyword..."
+        aria-label="Filter rules by keyword"
         class="recessed-well rule-search-input font-mono"
       />
     </div>
   </div>
 
-  <!-- Rules Accordion List -->
   <div class="rules-list">
     {#if filteredRules.length === 0}
       <div class="empty-state key-card">
-        <span class="font-mono text-smoke">No matching rules found for "{searchQuery}".</span>
+        <p class="font-mono text-ash">No matching rules found for "{searchQuery}".</p>
+        <button type="button" class="btn-ghost empty-reset-btn" onclick={() => { searchQuery = ''; selectedCategory = 'all'; }}>
+          Reset Filter
+        </button>
       </div>
     {:else}
       {#each filteredRules as rule}
@@ -254,9 +236,9 @@
           class="rule-card key-card"
           class:expanded={expandedRule === rule.id}
         >
-          <!-- Rule Header Row -->
           <div class="rule-row">
             <button
+              type="button"
               class="rule-toggle-btn"
               onclick={() => toggleRule(rule.id)}
               aria-expanded={expandedRule === rule.id}
@@ -267,14 +249,14 @@
                 <h3 class="rule-title">{rule.title}</h3>
                 <span class="badge-tag rule-badge">{rule.categoryName}</span>
               </div>
-              <span class="chevron-indicator" class:open={expandedRule === rule.id} aria-hidden="true">▾</span>
+              <span class="chevron-indicator" aria-hidden="true">{expandedRule === rule.id ? '[-]' : '[+]'}</span>
             </button>
 
             <div class="rule-right">
               <button
+                type="button"
                 onclick={(e) => copyDirective(rule, e)}
                 class="btn-ghost rule-copy-btn font-mono"
-                title="Copy directive prompt snippet"
                 aria-label="Copy Rule {rule.id} directive"
               >
                 {copiedRule === rule.id ? 'Copied' : 'Copy'}
@@ -282,22 +264,14 @@
             </div>
           </div>
 
-          <!-- Summary preview -->
           <p class="rule-summary text-ash">{rule.summary}</p>
 
-          <!-- CSS Grid Smooth Accordion Box -->
-          <div
-            id="rule-directive-{rule.id}"
-            class="accordion-content-wrapper"
-            class:open={expandedRule === rule.id}
-          >
-            <div class="accordion-content-inner">
-              <div class="directive-box">
-                <span class="directive-label font-mono">CANONICAL PROMPT DIRECTIVE:</span>
-                <pre class="directive-code font-mono"><code>{rule.directive}</code></pre>
-              </div>
+          {#if expandedRule === rule.id}
+            <div id="rule-directive-{rule.id}" class="directive-box">
+              <span class="directive-label font-mono">CANONICAL PROMPT DIRECTIVE:</span>
+              <pre class="directive-code font-mono"><code>{rule.directive}</code></pre>
             </div>
-          </div>
+          {/if}
         </div>
       {/each}
     {/if}
@@ -306,40 +280,17 @@
 
 <style>
   .rules-section {
-    padding-top: var(--spacing-80);
-    padding-bottom: var(--spacing-80);
     width: 100%;
     box-sizing: border-box;
-  }
-
-  .section-header {
-    text-align: center;
-    margin-bottom: 36px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .section-title {
-    font-size: clamp(24px, 5.5vw, 32px);
-    font-weight: 500;
-    color: var(--color-pure-white);
-  }
-
-  .section-desc {
-    font-size: clamp(14px, 2.5vw, 16px);
-    color: var(--color-ash);
-    max-width: 580px;
   }
 
   .rules-filter-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 18px;
-    margin-bottom: 24px;
-    gap: 16px;
+    padding: 12px 26px 12px 18px;
+    margin-bottom: 20px;
+    gap: 14px;
     flex-wrap: wrap;
     background-color: var(--color-ink);
     border: 1px solid var(--color-border);
@@ -361,15 +312,15 @@
 
   .cat-pill {
     background: transparent;
-    border: 1px solid transparent;
+    border: 1px solid var(--color-border);
     color: var(--color-ash);
     font-family: var(--font-mono);
     font-size: 11px;
-    padding: 5px 9px;
+    padding: 6px 10px;
     border-radius: 0px;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 150ms ease;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
   }
 
   .cat-pill:hover {
@@ -378,7 +329,7 @@
   }
 
   .cat-pill.active {
-    background-color: #132234;
+    background-color: var(--color-graphite);
     color: var(--color-coral-pulse);
     border-color: var(--color-coral-pulse);
   }
@@ -400,7 +351,7 @@
   .rule-search-input {
     width: 100%;
     font-size: 12px;
-    padding: 6px 10px;
+    padding: 8px 10px;
     border-radius: 0px;
     border: 1px solid var(--color-border);
     background-color: var(--color-obsidian);
@@ -409,21 +360,17 @@
   .rules-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
   .rule-card {
-    padding: 16px 20px;
+    padding: 16px 26px 16px 20px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     border-radius: 0px;
     border: 1px solid var(--color-border);
     transition: border-color 150ms ease, background-color 150ms ease;
-  }
-
-  .rule-card:hover {
-    border-color: var(--color-ash);
   }
 
   .rule-card.expanded {
@@ -451,13 +398,14 @@
     cursor: pointer;
     text-align: left;
     color: inherit;
-    min-height: 38px;
+    min-height: 40px;
+    border-radius: 0px;
   }
 
   .rule-toggle-btn:focus-visible {
-    outline: 2px solid var(--color-coral);
-    outline-offset: 4px;
-    border-radius: 4px;
+    outline: 2px solid var(--color-coral-pulse);
+    outline-offset: 2px;
+    border-radius: 0px;
   }
 
   .rule-left {
@@ -470,17 +418,17 @@
   .rule-number {
     font-size: 11px;
     letter-spacing: 0.8px;
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .rule-title {
     font-size: 15px;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-pure-white);
   }
 
   .rule-badge {
-    font-size: 9.5px;
+    font-size: 10px;
   }
 
   .rule-right {
@@ -493,45 +441,23 @@
   .rule-copy-btn {
     padding: 4px 10px;
     font-size: 10.5px;
-    min-height: 28px;
+    min-height: 32px;
   }
 
   .chevron-indicator {
-    color: var(--color-smoke);
-    font-size: 14px;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    margin-left: 8px;
-  }
-
-  .chevron-indicator.open {
-    transform: rotate(180deg);
-    color: var(--color-coral-pulse);
+    color: var(--color-ash);
+    font-size: 12px;
+    flex-shrink: 0;
   }
 
   .rule-summary {
     font-size: 13.5px;
-    line-height: 1.5;
+    line-height: 1.55;
     margin: 0;
   }
 
-  .accordion-content-wrapper {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.26s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
-    opacity: 0;
-  }
-
-  .accordion-content-wrapper.open {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-
-  .accordion-content-inner {
-    overflow: hidden;
-  }
-
   .directive-box {
-    margin-top: 10px;
+    margin-top: 8px;
     padding: 12px 14px;
     background-color: var(--color-obsidian);
     border: 1px solid var(--color-border);
@@ -549,25 +475,37 @@
 
   .directive-code {
     font-size: 12px;
-    color: var(--color-mist);
+    color: var(--color-pure-white);
     white-space: pre-wrap;
     word-break: break-word;
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .empty-state {
     padding: 32px;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 768px) {
     .rules-filter-bar {
       flex-direction: column;
       align-items: stretch;
+      padding: 12px 16px;
     }
 
     .search-input-wrap {
       max-width: 100%;
+    }
+
+    .cat-pill,
+    .rule-copy-btn,
+    .rule-toggle-btn,
+    .rule-search-input {
+      min-height: 44px;
     }
 
     .rule-title {
