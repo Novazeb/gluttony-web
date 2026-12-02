@@ -4,7 +4,7 @@
   const skills = [
     {
       name: 'gluttony',
-      version: 'v2.2.0',
+      version: 'v2.3.0',
       badge: 'CORE ENGINE',
       featured: true,
       title: 'Lean Software Architecture & YAGNI',
@@ -20,7 +20,7 @@
     },
     {
       name: 'gluttony-refactor',
-      version: 'v2.2.0',
+      version: 'v2.3.0',
       badge: 'SUB-SKILL',
       featured: false,
       title: 'Safe Restructuring & Contract Integrity',
@@ -36,7 +36,7 @@
     },
     {
       name: 'gluttony-audit',
-      version: 'v2.2.0',
+      version: 'v2.3.0',
       badge: 'READ-ONLY SCANNER',
       featured: false,
       title: 'Bloat Hunter & Dependency Auditor',
@@ -52,7 +52,7 @@
     },
     {
       name: 'gluttony-ui',
-      version: 'v2.2.0',
+      version: 'v2.3.0',
       badge: 'UI & WCAG AA',
       featured: true,
       title: 'Web Interface Hygiene & Accessibility',

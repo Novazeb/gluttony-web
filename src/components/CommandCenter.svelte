@@ -41,7 +41,7 @@ Diff: -32 lines third-party cron, +6 lines native timer. Backward compatible.`,
       cmd: '/gluttony-refactor src/services/auth.ts',
       label: 'gluttony-refactor',
       tag: '4-PHASE VERIFICATION BRACKET',
-      badge: 'v2.2.0',
+      badge: 'v2.3.0',
       description: 'Behavior-preserving structural restructuring. Brackets every edit with verification: Investigate, Baseline, Transform, Verify. Zero regression guarantee.',
       sampleOutput: `### Extract Function: parseBearerToken
 - Blast radius: 6 callers, 2 files (src/api/auth.ts, src/middleware/jwt.ts)
