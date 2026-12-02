@@ -9,7 +9,7 @@
         <div class="brand-line">
           <img src="/icon.svg" alt="" width="22" height="22" class="brand-icon" aria-hidden="true" />
           <span class="brand-text font-mono">Gluttony</span>
-          <span class="badge-tag">v2.2.0</span>
+          <span class="badge-tag">v2.3.0</span>
         </div>
         <p class="brand-desc">
           Minimal sufficient engineering delivers the smallest robust solution that is correct, secure, and verifiable.
@@ -40,7 +40,7 @@
     <div class="footer-divider"></div>
 
     <div class="footer-meta-strip font-mono">
-      <span>v2.2.0</span>
+      <span>v2.3.0</span>
       <span class="pipe">/</span>
       <span>MIT License</span>
       <span class="pipe">/</span>

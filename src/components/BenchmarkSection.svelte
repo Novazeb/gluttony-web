@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Exact empirical figures from test/benchmark/runner.js (5 baseline vs Gluttony test fixtures):
+  // Hand-recorded illustrative comparisons from test/benchmark/runner.js (not measured automatically):
   // baseline totalDiff: 282 lines, gluttony totalDiff: 84 lines -> -70% diff reduction
   // baseline totalTokens: 3190, gluttony totalTokens: 985 -> -69% output tokens
   // contractsBroken: baseline 1/5, gluttony 0/5 -> 100% contract preservation
@@ -41,10 +41,10 @@
 <section id="benchmark" class="benchmark-section container">
   <div class="bp-section-head">
     <div class="bp-section-left">
-      <span class="bp-index font-mono">[06] EMPIRICAL SUITE</span>
+      <span class="bp-index font-mono">[06] ILLUSTRATIVE COMPARISON</span>
       <h2 class="bp-title">Raw AI Baseline vs Gluttony Mode</h2>
       <p class="bp-desc">
-        Exact metrics computed by <code>npm run benchmark</code> (<code>test/benchmark/runner.js</code>) across 5 comparative scenarios.
+        Hand-recorded illustrative comparison in <code>npm run benchmark</code> (<code>test/benchmark/runner.js</code>) across 5 reference scenarios (not live-measured by the script).
       </p>
     </div>
     <span class="badge-tag font-mono">5 / 5 SCENARIOS</span>
@@ -72,7 +72,7 @@
     <div class="metric-card key-card">
       <span class="metric-value font-mono text-success">5 / 5</span>
       <span class="metric-label">Contract Integrity</span>
-      <span class="metric-sub font-mono">0 regressions logged</span>
+      <span class="metric-sub font-mono">0 sample regressions</span>
     </div>
   </div>
 
@@ -80,7 +80,7 @@
     <div class="infographic-header">
       <div class="infographic-title-wrap">
         <span class="font-mono text-coral">BENCHMARK RUNNER</span>
-        <span class="badge-tag">v2.2.0 EVALUATION</span>
+        <span class="badge-tag">v2.3.0 ILLUSTRATIVE</span>
       </div>
       <span class="font-mono text-smoke text-sm">npm run benchmark</span>
     </div>
@@ -97,7 +97,7 @@
 
   <div class="table-container key-card">
     <div class="table-header">
-      <span class="font-mono text-sm text-ash">SCENARIO BREAKDOWN (RUNNER.JS)</span>
+      <span class="font-mono text-sm text-ash">ILLUSTRATIVE SCENARIOS (RUNNER.JS)</span>
       <span class="scroll-hint font-mono text-smoke">SCROLL HORIZONTALLY</span>
     </div>
 
@@ -108,7 +108,7 @@
             <th>TEST SCENARIO</th>
             <th>RAW AI BASELINE</th>
             <th>GLUTTONY PROTOCOL</th>
-            <th>MEASURED RESULT</th>
+            <th>ILLUSTRATIVE DELTA</th>
           </tr>
         </thead>
         <tbody>
@@ -119,7 +119,7 @@
               <td class="gluttony-cell text-pure-white" data-label="GLUTTONY PROTOCOL">
                 <span class="marker-tag" aria-hidden="true">&gt;</span> {row.gluttony}
               </td>
-              <td class="delta-cell font-mono text-coral" data-label="MEASURED RESULT">{row.diffDelta}</td>
+              <td class="delta-cell font-mono text-coral" data-label="ILLUSTRATIVE DELTA">{row.diffDelta}</td>
             </tr>
           {/each}
         </tbody>

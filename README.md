@@ -37,7 +37,7 @@ Faithfully implements the **Raycast midnight command center** design language:
 - **Typography:** Inter (with signature regular weight `400` at `56px` headline) and Geist Mono for code/terminal metadata.
 - **Interactive Features:**
   - **Raycast Command Center Mockup:** Live tabbed prompt runner and copyable commands for `/gluttony`, `/gluttony-refactor`, `/gluttony-audit`, and `/gluttony-ui`.
-  - **Empirical Benchmark Dashboard:** Visualized comparative metrics (diff size, prompt weight, regressions).
+  - **Illustrative Benchmark Dashboard:** Hand-recorded comparative scenarios (diff size, prompt weight, regressions).
   - **Live WCAG AA Contrast Verifier:** Interactive mathematically accurate contrast calculator ported from `script/contrast.js`.
   - **Universal Platform Grid:** Copyable install commands across 14+ agent harnesses and IDEs.
 

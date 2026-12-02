@@ -1,7 +1,7 @@
 {
   "name": "gluttony-web",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "description": "Promotion and showcase website for Gluttony: high-precision lean engineering for autonomous AI agents.",
   "scripts": {

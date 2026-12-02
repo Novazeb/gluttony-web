@@ -84,7 +84,7 @@
     <a href="/" class="brand-link">
       <img src="/icon.svg" alt="" width="24" height="24" class="brand-icon" aria-hidden="true" />
       <span class="brand-name font-mono">Gluttony</span>
-      <span class="badge-tag hide-mobile">v2.2.0</span>
+      <span class="badge-tag hide-mobile">v2.3.0</span>
     </a>
 
     <div class="nav-links">

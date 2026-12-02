@@ -76,7 +76,7 @@
       <div class="hero-primary">
         <div class="eyebrow-tag">
           <span class="pulse-dot" aria-hidden="true"></span>
-          <span class="eyebrow-text font-mono">GLUTTONY v2.2.0 / SCHEMATIC PROTOCOL</span>
+          <span class="eyebrow-text font-mono">GLUTTONY v2.3.0 / SCHEMATIC PROTOCOL</span>
         </div>
 
         <h1 class="hero-headline font-mono">
@@ -148,7 +148,7 @@
         </button>
 
         <div class="hero-meta-strip font-mono">
-          <span>v2.2.0</span>
+          <span>v2.3.0</span>
           <span class="divider">/</span>
           <span>YAGNI First</span>
           <span class="divider">/</span>
@@ -162,7 +162,7 @@
       <div class="hero-schematic key-card" aria-label="Gluttony Simplicity Ladder Schematic">
         <div class="schematic-header font-mono">
           <span class="text-coral">FIG 01 // SIMPLICITY LADDER</span>
-          <span class="text-smoke">REV 2.2.0</span>
+          <span class="text-smoke">REV 2.3.0</span>
         </div>
 
         <svg viewBox="0 0 460 360" class="schematic-svg" role="img" aria-label="Gluttony four-stage execution diagram">

@@ -207,12 +207,12 @@ const TOPICS: TopicEntry[] = [
       'web ini tentang apa',
       'tentang website ini',
     ],
-    keywords: ['gluttony', 'protokol', 'protocol', 'overview', 'tentang', 'web', 'website', 'novazeb', 'v2.2.0', 'lean', 'yagni'],
+    keywords: ['gluttony', 'protokol', 'protocol', 'overview', 'tentang', 'web', 'website', 'novazeb', 'v2.3.0', '2.3.0', 'lean', 'yagni'],
     sectionLink: { href: '#cockpit', label: 'Lihat Cockpit (#cockpit)' },
     replyId:
-      'Gluttony (v2.2.0, dibuat oleh Novazeb, lisensi MIT) adalah protokol lean engineering presisi tinggi untuk AI coding agent otonom. Prinsip utamanya: "Maximum signal, zero fluff. Relentless execution." — menerapkan YAGNI, menghapus AI boilerplate, mengutamakan standard library, menjaga kontrak API, dan memverifikasi UI standar WCAG AA.',
+      'Gluttony (v2.3.0, dibuat oleh Novazeb, lisensi MIT) adalah protokol lean engineering presisi tinggi untuk AI coding agent otonom. Prinsip utamanya: "Maximum signal, zero fluff. Relentless execution." — menerapkan YAGNI, menghapus AI boilerplate, mengutamakan standard library, menjaga kontrak API, dan memverifikasi UI standar WCAG AA.',
     replyEn:
-      'Gluttony (v2.2.0, created by Novazeb, MIT License) is a high-precision lean engineering protocol for autonomous AI coding agents. Its core motto is "Maximum signal, zero fluff. Relentless execution." — enforcing YAGNI, removing AI boilerplate, prioritizing standard libraries, preserving API contracts, and verifying WCAG AA UI.',
+      'Gluttony (v2.3.0, created by Novazeb, MIT License) is a high-precision lean engineering protocol for autonomous AI coding agents. Its core motto is "Maximum signal, zero fluff. Relentless execution." — enforcing YAGNI, removing AI boilerplate, prioritizing standard libraries, preserving API contracts, and verifying WCAG AA UI.',
   },
   {
     id: 'glo-identity',
@@ -389,9 +389,9 @@ const TOPICS: TopicEntry[] = [
     keywords: ['benchmark', 'metric', 'metrics', 'persen', '70%', '69%', 'token', 'tokens', '282', '84', 'runner', 'hasil', 'statistik'],
     sectionLink: { href: '#benchmark', label: 'Lihat Benchmark (#benchmark)' },
     replyId:
-      'Hasil benchmark empiris dari `npm run benchmark` (`test/benchmark/runner.js`) pada 5 skenario uji:\n- Ukuran Diff turun **-70%** (282 -> 84 total baris)\n- Output Token turun **-69%** (3,190 -> 985 token)\n- Paket spekulatif: **0 kasus** (std-lib dulu)\n- Integritas kontrak: **5/5 terjaga** (0 regresi) termasuk perbaikan Pagination (-86%), Rate Limiter, DTO Migration, Path Traversal Security, dan Accessible Modal (WCAG AA 7.1:1).',
+      'Perbandingan ilustratif yang dicatat manual (*hand-recorded*, bukan diukur otomatis oleh script) di `npm run benchmark` (`test/benchmark/runner.js`) pada 5 skenario referensi:\n- Ukuran Diff turun **-70%** (282 -> 84 total baris)\n- Output Token turun **-69%** (3,190 -> 985 token)\n- Paket spekulatif: **0 kasus** (std-lib dulu)\n- Integritas kontrak: **5/5 terjaga** pada skenario sampel (Pagination -86%, Rate Limiter, DTO Migration, Path Traversal Security, dan Accessible Modal WCAG AA 7.1:1).',
     replyEn:
-      'Empirical benchmark results from `npm run benchmark` (`test/benchmark/runner.js`) across 5 scenarios:\n- Diff size reduced by **-70%** (282 -> 84 total lines)\n- Output tokens reduced by **-69%** (3,190 -> 985 tokens)\n- Speculative packages: **0 cases**\n- Contract integrity: **5/5 preserved** (0 regressions) covering Pagination (-86%), Rate Limiter, DTO Migration, Path Traversal Security, and Accessible Modal (WCAG AA 7.1:1).',
+      'Hand-recorded illustrative comparison (not automatically measured by the script) in `npm run benchmark` (`test/benchmark/runner.js`) across 5 reference scenarios:\n- Diff size reduced by **-70%** (282 -> 84 total lines)\n- Output tokens reduced by **-69%** (3,190 -> 985 tokens)\n- Speculative packages: **0 cases**\n- Contract integrity: **5/5 preserved** in the sample scenarios covering Pagination (-86%), Rate Limiter, DTO Migration, Path Traversal Security, and Accessible Modal (WCAG AA 7.1:1).',
   },
   {
     id: 'contrast',
@@ -404,12 +404,32 @@ const TOPICS: TopicEntry[] = [
       'rasio kontras',
       'warna website',
     ],
-    keywords: ['contrast', 'kontras', 'wcag', 'hex', 'warna', 'color', 'accessibility', 'aksesibilitas', 'gauge', 'aaa', '4.5', '7.0'],
+    keywords: ['contrast', 'kontras', 'wcag', 'hex', 'rgb', 'rgba', 'hsl', 'hsla', 'alpha', 'warna', 'color', 'accessibility', 'aksesibilitas', 'gauge', 'aaa', '4.5', '7.0'],
     sectionLink: { href: '#contrast', label: 'Coba Contrast Verifier (#contrast)' },
     replyId:
-      'Website ini punya **WCAG 2.1 Contrast Verifier** live (porting dari `node script/contrast.js`). Kamu bisa memasukkan warna teks (foreground) dan latar (background) HEX untuk mengecek rasio kontras: >= 4.5:1 (AA teks normal), >= 3.0:1 (teks besar), dan >= 7.0:1 (AAA). Ada juga preset warna blueprint seperti `#F0F0F0` di atas `#0B1623`.',
+      'Website ini punya **WCAG 2.1 Contrast Verifier** live yang setara dengan `node script/contrast.js` v2.3.0. Mendukung format `#RGB`, `#RRGGBB`, `#RRGGBBAA`, `rgb()`, `rgba()`, `hsl()`, dan `hsla()` dengan validasi rentang (0–255 RGB, 0–1 alpha), alpha compositing warna foreground di atas background sebenarnya (serta alpha background di atas `#FFFFFF`), dan membandingkan rasio mentah sebelum pembulatan bawah (`Math.floor`) terhadap >= 4.5:1 (AA normal), >= 3.0:1 (teks besar), dan >= 7.0:1 (AAA).',
     replyEn:
-      'This site features a live **WCAG 2.1 Contrast Verifier** (ported from `node script/contrast.js`). You can test foreground/background HEX colors against >= 4.5:1 (AA normal text), >= 3.0:1 (large text), and >= 7.0:1 (AAA), or click blueprint token presets like `#F0F0F0` on `#0B1623`.',
+      'This site features a live **WCAG 2.1 Contrast Verifier** matching `node script/contrast.js` v2.3.0. It supports `#RGB`, `#RRGGBB`, `#RRGGBBAA`, `rgb()`, `rgba()`, `hsl()`, and `hsla()` with range validation (0–255 RGB, 0–1 alpha), composites foreground alpha over the actual background (and background alpha over `#FFFFFF`), and checks unrounded ratios before flooring (`Math.floor`) against >= 4.5:1 (AA normal), >= 3.0:1 (large text), and >= 7.0:1 (AAA).',
+  },
+  {
+    id: 'tooling-ci',
+    phrases: [
+      'lintas platform',
+      'cross platform',
+      'os.homedir',
+      'npm test',
+      'gitattributes',
+      'line ending',
+      'git diff',
+      'exit-code',
+      'build.js',
+    ],
+    keywords: ['homedir', 'windows', 'macos', 'linux', 'build.js', 'gitattributes', 'lf', 'crlf', 'ci', 'test', 'sementara', 'temporary', 'exit-code'],
+    sectionLink: { href: '#faq', label: 'Baca FAQ Tooling (#faq)' },
+    replyId:
+      'Sejak v2.3.0, `script/build.js` berjalan lintas-platform di Windows, macOS, dan Linux memakai `os.homedir()`. Pengujian `npm test` terisolasi penuh di direktori sementara tanpa menulis ke `~/.gemini/config`, file `.gitattributes` menjaga line ending tetap `LF`, dan CI memverifikasi sinkronisasi manifest lewat `git diff --exit-code`.',
+    replyEn:
+      'Since v2.3.0, `script/build.js` runs cross-platform across Windows, macOS, and Linux using `os.homedir()`. `npm test` runs isolated in a temporary directory without writing to `~/.gemini/config`, `.gitattributes` enforces `LF` line endings, and CI verifies manifest sync via `git diff --exit-code`.',
   },
   {
     id: 'ceknet-privacy',
@@ -501,6 +521,13 @@ const INDONESIAN_MARKERS = new Set([
   'aja',
   'dong',
   'ya',
+  'hasil',
+  'warna',
+  'kontras',
+  'fitur',
+  'perbandingan',
+  'dukungan',
+  'lintas',
 ]);
 
 // Explicit out-of-context topics (recipes, food, weather, general trivia, unrelated coding)

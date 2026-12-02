@@ -12,7 +12,7 @@
       id: 'faq-intelligence',
       question: 'Does Gluttony reduce LLM reasoning or starve model context?',
       category: 'Architecture',
-      answer: 'No. Stripping conversational filler and speculative abstractions frees attention for real AST analysis and interface contracts. In the 5-scenario runner.js benchmark suite, diff footprint shrinks by 70% (282 to 84 lines) and output tokens drop by 69%.',
+      answer: 'No. Stripping conversational filler and speculative abstractions frees attention for real AST analysis and interface contracts. In the hand-recorded 5-scenario illustrative comparison inside runner.js, diff footprint shrinks by 70% (282 to 84 lines) and output tokens drop by 69%.',
       takeaway: 'Answer-First + YAGNI focuses attention on root causes instead of boilerplate.',
     },
     {
@@ -47,8 +47,15 @@
       id: 'faq-prompt-vs-rules',
       question: 'How is Gluttony different from loose custom prompt instructions?',
       category: 'Workflow',
-      answer: 'Loose prompts drift as conversations grow. Gluttony defines a 16-rule precedence hierarchy (`lite`, `full`, `strict`), mandatory confirmation before destructive shell/DB commands, and repository-level tests (`node test/gluttony.test.js`) verifying rule sync.',
-      takeaway: 'Deterministic precedence rules validated by `npm test`.',
+      answer: 'Loose prompts drift as conversations grow. Gluttony defines a 16-rule precedence hierarchy (`lite`, `full`, `strict`), mandatory confirmation before destructive shell/DB commands, and isolated repository tests (`npm test`) running in a temporary directory without writing to `~/.gemini/config`.',
+      takeaway: 'Deterministic precedence rules validated by isolated `npm test` runs.',
+    },
+    {
+      id: 'faq-tooling',
+      question: 'How does cross-platform compilation and CI sync verification work?',
+      category: 'Workflow',
+      answer: 'Since v2.3.0, `script/build.js` compiles cross-platform across Windows, macOS, and Linux using `os.homedir()`. `.gitattributes` enforces consistent LF line endings, `npm test` runs safely in a temporary directory without touching `~/.gemini/config`, and CI verifies manifest sync with `git diff --exit-code`.',
+      takeaway: 'Cross-platform `os.homedir()` builds, LF line endings via `.gitattributes`, and CI `git diff --exit-code` checks.',
     },
   ];
 
